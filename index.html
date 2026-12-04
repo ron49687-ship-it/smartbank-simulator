@@ -1813,10 +1813,9 @@
                 addLedgerEntry(state, 'Same-Day Withdrawal', req.amount, 'out', `${acc.customerNameBn} (${acc.id}) দিনের দিন উত্তোলন`, `${acc.customerNameEn} (${acc.id}) Same-Day Withdrawal`);
                 showToast(t(`দিনের দিনেই ${formatMoney(req.amount)} উত্তোলন সম্পন্ন!`, `Same-day withdrawal of ${formatMoney(req.amount)} completed!`), 'success');
             } else if (req.type === 'interbank_cheque') {
-                acc.balance += req.amount;
                 req.status = 'completed';
-                addLedgerEntry(state, 'Interbank Cheque Clearing', 750, 'in', `${acc.customerNameBn} — ${req.otherBankBn} চেক ক্লিয়ারিং`, `${acc.customerNameEn} — ${req.otherBankEn} Cheque Cleared`);
-                showToast(t(`${req.otherBankBn}-কে ক্লিয়ারিং আদেশ পাঠিয়ে ${formatMoney(req.amount)} গ্রাহকের অ্যাকাউন্টে জমা করা হয়েছে!`, `Clearing order sent to ${req.otherBankEn}; ${formatMoney(req.amount)} credited!`), 'success');
+                window.v24Clear(req, acc);
+                showToast(t(`${req.otherBankBn}-এ চেক ক্লিয়ারিংয়ে পাঠানো হলো — ২৪ ঘণ্টা পর ইনসপেকশন করে জমা দিন।`, `Cheque sent to ${req.otherBankEn} — inspect and credit after 24 hours.`), 'success');
             } else if (req.type === 'loan') {
                 const crit = LOAN_CRITERIA[req.loanType] || LOAN_CRITERIA.education;
                 req.claimedAccountId = acc.id;
@@ -2122,7 +2121,7 @@
                     status: 'ongoing',
                     policeReported: true
                 });
-                showToast(t('থানা ও আদালতে মামলা দায়ের করা হয়েছে — ৩ দিন পর রায় পাওয়া যাবে!', 'Police & court case filed — verdict in 3 days!'), 'success');
+                showToast(t('থানা ও আদালতে মামলা দায়ের করা হয়েছে — ৩ দিন পর রায় পাওয়া যাবে!', 'Police & court case filed — verdict date uncertain!'), 'success');
             }
             saveGameState();
             renderAll();
@@ -3063,11 +3062,9 @@
         } else if (act === 'legal') {
             if (m.step !== 'questioned') { state.ap++; return showToast(t('আগে জিজ্ঞাসাবাদ করুন।', 'Question first.'), 'error'); }
             if (!m.valid) {
-                m.status = 'legal'; const s = sentence();
-                state.v8.verdicts.unshift({ id: m.id, titleBn: `অপ্রাপ্তবয়স্কের অ্যাকাউন্টে অবৈধ লেনদেন (${m.customerNameBn})`, titleEn: `Illicit minor-account transaction (${m.customerNameEn})`, ...s, day: state.day });
-                pushMessage('আইনি সেল', 'Legal Cell', `${m.customerNameBn}-এর অ্যাকাউন্ট ক্লোজ; ${formatMoney(m.amount)} উৎস (${m.originBn}) এ ফেরত। শাস্তি: ${formatMoney(s.fine)} জরিমানা + ${fmtTerm(s.months)} কারাদণ্ড।`, `${m.customerNameEn}'s account closed; ${formatMoney(m.amount)} returned to source (${m.originEn}). Penalty: ${formatMoney(s.fine)} fine + ${fmtTerm(s.months)} jail.`);
-                pop('vd-' + m.id, '⚖️', 'আইনি প্রক্রিয়া শুরু', 'Legal Process Started', `অ্যাকাউন্ট ক্লোজ, টাকা ফেরত; জরিমানা ${formatMoney(s.fine)} ও কারাদণ্ড ${fmtTerm(s.months)}`, `Account closed, funds returned; fine ${formatMoney(s.fine)} and jail ${fmtTerm(s.months)}`, [], 12000);
-                showToast(t('আইনি প্রক্রিয়া সম্পন্ন ✔', 'Legal action completed ✔'), 'success'); state.reputation = Math.min(100, state.reputation + 2);
+                m.status = 'legal';
+                window.v24Case('minor_account', `অপ্রাপ্তবয়স্কের অ্যাকাউন্টে অবৈধ লেনদেন (${m.customerNameBn})`, `Illicit minor-account transaction (${m.customerNameEn})`, 0);
+                showToast(t('অ্যাকাউন্ট ক্লোজ ও মামলা দায়ের ✔ — রায় মামলা সেকশনে দেখুন।', 'Account closed and case filed ✔ — see the legal tab.'), 'success'); state.reputation = Math.min(100, state.reputation + 2);
             } else { m.status = 'legal_wrong'; m.frozen = false; state.reputation = Math.max(0, state.reputation - 5); recordInspectionMistake(`বৈধ লেনদেন ${m.id} এ ভুলভাবে আইনি প্রক্রিয়া`, `Legal action wrongly taken on valid transaction ${m.id}`, 30000); }
         }
         saveGameState(); renderAll();
@@ -3755,7 +3752,7 @@
     // ================= 5. Auto-assist + economy =================
     window.v13Auto = function () { state.v8.auto = !state.v8.auto; showToast(state.v8.auto ? t('অটো-অ্যাসিস্ট চালু (৳২,০০০/দিন)', 'Auto-assist ON (BDT 2,000/day)') : t('অটো-অ্যাসিস্ট বন্ধ', 'Auto-assist OFF'), 'info'); saveGameState(); renderAll(); };
     function autoHour() {
-        const v = state.v8; if (!v.auto || isOnlineLocked()) return;
+        const v = state.v8; if (!v.auto || isOnlineLocked() || (window.v26Down && window.v26Down())) return;
         state.mfsRequests.filter((m) => m.status === 'pending').slice(0, 4).forEach((m) => { try { handleMfsRequest(m.id, m.type === 'kyc_signup' && !(m.kyc && m.face) ? 'flag' : 'approve'); } catch (e) { } });
         (v.mfsInsp || []).filter((x) => x.status === 'open').forEach((x) => { window.v13Ev(x); if (x.ev.score <= 2) { try { v11MfsReview(x.id, 'clear'); } catch (e) { } } });
         const dom = ((state.day - 1) % DAYS_PER_MONTH) + 1;
@@ -3904,7 +3901,7 @@
         for (let i = 0; i < logs; i++) { const ci = rnd(0, 5), bad = Math.random() < 0.55; p.log.unshift({ day: state.day, ip: `${rnd(20, 223)}.${rnd(0, 255)}.${rnd(0, 255)}.${rnd(1, 254)}`, cBn: COUNTRIES[ci], cEn: COUNTRIES_EN[ci], bad, kBn: bad ? pk(['ব্রুট-ফোর্স লগইন (৫০০+ চেষ্টা)', 'API অপব্যবহার', 'ক্রেডেনশিয়াল স্টাফিং']) : 'নতুন ডিভাইসে লগইন', kEn: bad ? pk(['Brute-force login (500+ tries)', 'API abuse', 'Credential stuffing']) : 'Login from new device', blocked: false }); }
         if (p.log.length > 25) p.log.length = 25;
         let outage = 0;
-        if (Math.random() < 0.07) {
+        if (false) { // replaced by v26 cyber system
             if (p.fw === 1) { outage = rnd(3, 8); addLedgerEntry(state, 'DDoS Loss', 15000, 'out', 'DDoS আক্রমণে পোর্টাল ডাউন', 'DDoS attack took the portal down'); pop('ddos' + state.day, '🌐', 'DDoS আক্রমণ!', 'DDoS Attack!', `ফায়ারওয়াল দুর্বল — পোর্টাল ${outage} ঘণ্টা বন্ধ।`, `Weak firewall — portal down for ${outage}h.`, [], 9000, 'bg-slate-900/95 border-rose-500/60 text-rose-100'); }
             else if (p.fw === 2) { outage = rnd(1, 2); } else pop('ddos' + state.day, '🛡', 'DDoS প্রতিহত', 'DDoS Blocked', 'শক্তিশালী ফায়ারওয়াল আক্রমণ ঠেকিয়েছে।', 'Strong firewall blocked the attack.', [], 6000, 'bg-slate-900/95 border-emerald-500/60 text-emerald-100');
             if (outage) state.portalMaintenanceHours = Math.max(state.portalMaintenanceHours || 0, outage);
@@ -4105,7 +4102,7 @@
                 const rec = Math.round((o.found || o.shortage || 0) * rnd(40, 100) / 100);
                 if (act === 'fine') { const fine = rnd(2, 10) * 5000; addLedgerEntry(state, 'Operator Fine & Recovery', fine + rec, 'in', `${o.nameBn} এর জরিমানা ও আদায়`, `Fine & recovery from ${o.nameEn}`); o.record++; o.status = 'active'; o.accused = false; o.investigating = false; o.shortage = 0; o.greed = Math.max(1, o.greed - 2); state.reputation = Math.min(100, state.reputation + 1); showToast(t(`জরিমানা ও আদায়: ${formatMoney(fine + rec)} ✔`, `Fine & recovery: ${formatMoney(fine + rec)} ✔`), 'success'); }
                 else if (act === 'dismiss') { if (rec) addLedgerEntry(state, 'Operator Recovery', rec, 'in', 'বরখাস্ত অপারেটরের কাছ থেকে আদায়', 'Recovery from dismissed operator'); o.status = 'removed'; o.accused = false; state.reputation = Math.min(100, state.reputation + 1); showToast(t('অপারেটর বরখাস্ত — নতুন নিয়োগ দিন।', 'Operator dismissed — hire a replacement.'), 'success'); }
-                else { const fixed = Math.random() < 0.5, months = fixed ? pk([3, 6, 12, 24]) : rnd(1, 30), fine = rnd(2, 20) * 5000; if (rec) addLedgerEntry(state, 'Court Recovery (Operator)', rec, 'in', `${o.nameBn} মামলায় ${formatMoney(rec)} আদায়`, `${formatMoney(rec)} recovered in ${o.nameEn}'s case`); v.verdicts.unshift({ id: o.id, titleBn: `ATM অপারেটর অপরাধ — ${o.nameBn}`, titleEn: `ATM operator crime — ${o.nameEn}`, fine, months, mode: fixed ? 'fixed' : 'random', day: state.day }); o.status = 'removed'; o.accused = false; state.reputation = Math.min(100, state.reputation + 2); pushMessage('আদালত', 'Court', `ATM অপারেটর ${o.nameBn}: ${formatMoney(fine)} জরিমানা ও ${months} মাস কারাদণ্ড।`, `ATM operator ${o.nameEn}: ${formatMoney(fine)} fine and ${months} months jail.`); pop('opv-' + o.id, '⚖️', 'অপারেটরের রায়', 'Operator Verdict', `${o.nameBn}: জরিমানা ${formatMoney(fine)} + কারাদণ্ড ${months} মাস`, `${o.nameEn}: fine ${formatMoney(fine)} + jail ${months} months`, [], 12000, 'bg-slate-900/95 border-violet-500/60 text-violet-100'); }
+                else { window.v24Case('atm_operator', `ATM অপারেটর অপরাধ মামলা (${o.nameBn})`, `ATM operator crime case (${o.nameEn})`, rec); o.status = 'removed'; o.accused = false; state.reputation = Math.min(100, state.reputation + 2); showToast(t('অপারেটরের বিরুদ্ধে মামলা দায়ের ✔', 'Case filed against the operator ✔'), 'success'); }
             }
         }
         saveGameState(); renderAll();
@@ -4359,7 +4356,7 @@
     const nextWork = (d) => { let x = d + 1; while (isWeekendHoliday(x)) x++; return x; };
     const open = () => state.hour >= 9 && state.hour < 17 && !isWeekendHoliday(state.day);
     const abs = () => (state.day - 1) * 24 + state.hour;
-    const locked = () => { try { return !!(isOnlineLocked() || (state.portalMaintenanceHours || 0) > 0 || (state.mfsMaintenanceHours || 0) > 0); } catch (e) { return false; } };
+    const locked = () => { try { return !!(isOnlineLocked() || (state.portalMaintenanceHours || 0) > 0 || (state.mfsMaintenanceHours || 0) > 0 || (window.v26Down && window.v26Down())); } catch (e) { return false; } };
     I18N.bn.tabV17 = '📬 অভিযোগকৃত পেন্ডিং'; I18N.en.tabV17 = '📬 Complaint Pendings';
     [['আনিসুর রহমান', 'Anisur Rahman'], ['শারমিন সুলতানা', 'Sharmin Sultana'], ['রাকিবুল হাসান', 'Rakibul Hasan'], ['তাসনিয়া ফারিন', 'Tasnia Farin'], ['মাসুদ পারভেজ', 'Masud Parvez'], ['জান্নাতুল ফেরদৌস', 'Jannatul Ferdous']].forEach(([bn, en]) => { if (!BILINGUAL_NAMES.some((n) => n.en === en)) void ({ bn, en }); });
 
@@ -4634,11 +4631,12 @@
 
     // ================= 1. MFS app: only KYC+face accounts transact; no manual verification =================
     function autoMfs() {
-        if (locked()) return;
+        if (locked() || (window.v26Down && window.v26Down('mfs'))) return;
         const a = state.v8.mfsAuto;
         state.mfsRequests.forEach((r) => {
             if (r.status !== 'pending' || r.type === 'kyc_signup') return;
             r.auto = true;
+            (a.log || (a.log = [])).unshift({ day: state.day, hour: state.hour, bn: r.customerNameBn, en: r.customerNameEn, type: r.type, amount: r.amount, ok: !!(r.kyc && r.face) }); if (a.log.length > 50) a.log.length = 50;
             if (r.kyc && r.face) { addLedgerEntry(state, 'MFS Transaction Fee', Math.max(150, Math.round(r.amount * 0.015)), 'in', `${r.customerNameBn} (${r.type}) — স্বয়ংক্রিয়`, `${r.customerNameEn} (${r.type}) — automatic`); r.status = 'completed'; a.ok++; }
             else { r.status = 'rejected'; a.blocked++; }
         });
@@ -4754,6 +4752,296 @@
     const _rw = renderWorkspace; renderWorkspace = function () { const r = _rw.apply(this, arguments); once(); return r; };
     const _ra = renderAll; renderAll = function () { const r = _ra.apply(this, arguments); once(); return r; };
     renderAll();
+})();
+</script>
+<script>
+/* ===== v24: random-length court cases in the legal tab, MFS auto-transaction log, gender icons, 24h interbank cheque clearing ===== */
+(function () {
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const C = 'glass-card rounded-xl p-3 text-xs space-y-1';
+    const bt = (fn, l, c) => `<button type="button" onclick="${fn}" class="px-3 py-1.5 rounded-lg ${c} font-bold text-xs cursor-pointer">${l}</button>`;
+    const now = () => state.day * 24 + state.hour;
+    const wrapBox = (title, color, body) => `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold ${color}">${title}</h3>${body}</div>`;
+
+    // ---------- 1. court cases: every case takes a random number of days ----------
+    function randomiseCases() {
+        (state.courtCases || []).forEach((c) => { if (!c.rd && c.status === 'ongoing') { c.rd = 1; c.daysRemaining = rnd(3, 12); } });
+    }
+    window.v24Case = function (type, titleBn, titleEn, claim) {
+        const c = { id: 'CASE-' + type.toUpperCase().slice(0, 3) + '-' + (state.courtCases.length + 101), caseType: type, titleBn, titleEn, claimAmount: claim || 0, daysRemaining: rnd(3, 12), rd: 1, status: 'ongoing', policeReported: true };
+        state.courtCases.push(c);
+        pushMessage('আদালত', 'Court', `মামলা দায়ের (${c.id}): ${titleBn}। রায়ের তারিখ অনিশ্চিত।`, `Case filed (${c.id}): ${titleEn}. Verdict date uncertain.`);
+        return c;
+    };
+    const _sec = handleAccountSecurityStep;
+    handleAccountSecurityStep = function (secId, step) {
+        const sec = (state.accountSecurityCases || []).find((x) => x.id === secId);
+        if (sec && step === 'reactivated' && sec.caseId) {
+            const c = state.courtCases.find((x) => x.id === sec.caseId);
+            if (c && c.status === 'ongoing') return showToast(t(`মামলা ${c.id} চলমান — রায়ের পর অ্যাকাউন্ট সচল করা যাবে।`, `Case ${c.id} is ongoing — reactivate after the verdict.`), 'error');
+        }
+        const n = state.courtCases.length;
+        _sec(secId, step);
+        if (sec && step === 'legal_aided' && state.courtCases.length > n) { sec.caseId = state.courtCases[state.courtCases.length - 1].id; randomiseCases(); saveGameState(); renderAll(); }
+    };
+    const _probe = window.v12Probe;
+    window.v12Probe = function (id, act) {
+        const p = (state.v8.probes || []).find((x) => x.id === id), before = p && p.status;
+        _probe(id, act);
+        if (p && before === 'ready' && p.status === 'closed' && p.guilty) { window.v24Case('mfs_fraud', `MFS জালিয়াতি মামলা (${p.customerNameBn})`, `MFS fraud case (${p.customerNameEn})`, 0); saveGameState(); renderAll(); }
+    };
+    const _rl = renderLegalTab;
+    renderLegalTab = function () {
+        randomiseCases();
+        const plans = ((state.v8.emi && state.v8.emi.plans) || []).filter((p) => p.case);
+        const rows = plans.map((p) => `<div class="${C} flex justify-between gap-2 flex-wrap"><b>${escapeHtml(getName(p))} <span class="text-slate-400">${p.id}</span></b><span class="text-amber-300">${p.status === 'case' ? t('চলমান — শুনানি দিন ', 'Ongoing — hearing day ') + p.case.hearing : t('নিষ্পত্তি হয়েছে', 'Decided')}</span></div>`).join('');
+        return _rl() + (rows ? wrapBox('🏛 ' + t('EMI খেলাপি মামলা', 'EMI Default Cases'), 'text-violet-300', rows) : '');
+    };
+
+    // ---------- 2. MFS automatic transactions ----------
+    const TYPE = { cash_in: ['ক্যাশ ইন', 'Cash In'], cash_out: ['ক্যাশ আউট', 'Cash Out'], send_money: ['সেন্ড মানি', 'Send Money'] };
+    function mfsLog() {
+        const log = (state.v8.mfsAuto && state.v8.mfsAuto.log) || [];
+        const rows = log.slice(0, 30).map((x) => { const ty = TYPE[x.type] || [x.type, x.type]; return `<div class="${C}"><div class="flex justify-between gap-2"><b>${x.ok ? '✅' : '⛔'} ${escapeHtml(t(x.bn, x.en))}</b><b>${formatMoney(x.amount)}</b></div><div class="text-slate-400">${t(ty[0], ty[1])} • ${t('দিন', 'Day')} ${x.day}, ${x.hour}:00 • ${x.ok ? t('স্বয়ংক্রিয়ভাবে সম্পন্ন', 'Completed automatically') : t('বাতিল (KYC/ফেস নেই)', 'Blocked (no KYC/face)')}</div></div>`; }).join('');
+        return wrapBox(`🔄 ${t('স্বয়ংক্রিয় লেনদেন', 'Automatic Transactions')} (${log.length})`, 'text-emerald-300', rows ? `<div class="space-y-2" style="max-height:22rem;overflow-y:auto">${rows}</div>` : `<p class="text-xs text-slate-400">${t('এখনও কোনো লেনদেন হয়নি।', 'No transactions yet.')}</p>`);
+    }
+    const _rm = renderMfsTab; renderMfsTab = function () { return mfsLog() + _rm(); };
+
+    // ---------- 4. other-bank cheques: verify -> 24 h clearing -> manual inspection -> credit ----------
+    const queue = () => state.v8.clearing || (state.v8.clearing = []);
+    window.v24Clear = function (req, acc) {
+        queue().unshift({ id: 'CLR-' + req.id, accId: acc.id, nameBn: acc.customerNameBn, nameEn: acc.customerNameEn, bankBn: req.otherBankBn, bankEn: req.otherBankEn, amount: req.amount, at: now(), bounce: Math.random() < 0.12, status: 'waiting' });
+        if (queue().length > 60) queue().splice(queue().map((x) => x.status === 'waiting').lastIndexOf(false), 1);
+    };
+    window.v24Inspect = function (id, credit) {
+        const q = queue().find((x) => x.id === id); if (!q || q.status !== 'waiting') return;
+        if (now() - q.at < 24) return showToast(t('২৪ ঘণ্টা পূর্ণ হয়নি।', '24 hours have not passed yet.'), 'error');
+        const acc = state.accounts.find((a) => a.id === q.accId);
+        if (!spendAp(1)) return;
+        if (credit && !q.bounce && acc && acc.status === 'active') {
+            acc.balance += q.amount; q.status = 'credited';
+            addLedgerEntry(state, 'Interbank Cheque Clearing', 750, 'in', `${q.nameBn} — ${q.bankBn} চেক ক্লিয়ারিং`, `${q.nameEn} — ${q.bankEn} Cheque Cleared`);
+            showToast(t(`${formatMoney(q.amount)} অ্যাকাউন্টে জমা হয়েছে ✔`, `${formatMoney(q.amount)} credited ✔`), 'success');
+        } else if (!credit && (q.bounce || !acc || acc.status !== 'active')) {
+            q.status = 'returned'; state.reputation = Math.min(100, state.reputation + 1);
+            showToast(t('সঠিকভাবে চেক ফেরত দেওয়া হয়েছে ✔', 'Cheque correctly returned ✔'), 'success');
+        } else if (credit) {
+            q.status = 'wrong'; recordInspectionMistake(`ডিজঅনার চেক/নিষ্ক্রিয় অ্যাকাউন্টে টাকা জমার চেষ্টা (${q.id})`, `Tried to credit a bounced cheque / inactive account (${q.id})`, 20000);
+        } else {
+            q.status = 'wrong'; recordInspectionMistake(`বৈধ চেক ভুলভাবে ফেরত (${q.id})`, `Good cheque wrongly returned (${q.id})`, 10000);
+        }
+        saveGameState(); renderAll();
+    };
+    function clearingPanel() {
+        const list = queue(); if (!list.length) return '';
+        const done = { credited: t('✅ জমা হয়েছে', '✅ Credited'), returned: t('↩ ফেরত', '↩ Returned'), wrong: t('✖ ভুল সিদ্ধান্ত', '✖ Wrong decision') };
+        const rows = list.slice(0, 15).map((q) => {
+            const left = 24 - (now() - q.at);
+            let foot = `<b>${done[q.status]}</b>`;
+            if (q.status === 'waiting' && left > 0) foot = `<span class="text-amber-300">⏳ ${t(`ক্লিয়ারিং চলছে — ${left} ঘণ্টা বাকি`, `Clearing — ${left} h left`)}</span>`;
+            else if (q.status === 'waiting') {
+                const a = state.accounts.find((x) => x.id === q.accId);
+                foot = `<div>${t('ইস্যুকারী ব্যাংকের জবাব', 'Issuing bank reply')}: <b class="${q.bounce ? 'text-rose-300' : 'text-emerald-300'}">${q.bounce ? t('ডিজঅনার (অপর্যাপ্ত তহবিল)', 'Dishonoured (insufficient funds)') : t('ফান্ড নিশ্চিত', 'Funds confirmed')}</b> • ${t('অ্যাকাউন্ট', 'Account')}: <b>${a && a.status === 'active' ? t('সক্রিয়', 'Active') : t('নিষ্ক্রিয়/ফ্রিজ', 'Inactive/Frozen')}</b></div><div class="flex gap-2 flex-wrap">${bt(`v24Inspect('${q.id}',true)`, t('টাকা জমা দিন', 'Credit'), 'bg-emerald-500 text-slate-950')}${bt(`v24Inspect('${q.id}',false)`, t('চেক ফেরত দিন', 'Return cheque'), 'bg-rose-500 text-white')}</div>`;
+            }
+            return `<div class="${C}"><div class="flex justify-between gap-2"><b>${escapeHtml(t(q.nameBn, q.nameEn))} (${q.accId})</b><b>${formatMoney(q.amount)}</b></div><div class="text-slate-400">${escapeHtml(t(q.bankBn, q.bankEn))}</div>${foot}</div>`;
+        }).join('');
+        return wrapBox(`🏦 ${t('অন্য ব্যাংকের চেক ক্লিয়ারিং', 'Other-bank Cheque Clearing')} (${list.filter((x) => x.status === 'waiting').length})`, 'text-cyan-300', rows);
+    }
+    const _rc = renderCounterTab; renderCounterTab = function () { return clearingPanel() + _rc(); };
+
+    // ---------- 3. gender icon beside character names ----------
+    const FEMALE = 'আরিশা Arisha মেহজাবিন Mehzabin আনিকা Anika তাসফিয়া Tasfia ইনায়া Inaya রাইসা Raisa সুবাহ Subah নাবিহা Nabiha ঐশী Oishi প্রিয়ন্তী Priyonti অহনা Ahona সেঁজুতি Shejuti মাইশা Maisha জারিন Zarin রুশদা Rushda তাহিয়া Tahiya আফরা Afra নুজহাত Nuzhat শ্রেয়া Shreya মৌটুসী Moutushi ওয়ারিশা Warisha সামান্থা Samantha ইলমা Ilma অরিন Orin নুসরাত Nusrat সাবরিনা Sabrina ফারহানা Farhana মাহমুদা Mahmuda তাসনিম Tasnim সুমাইয়া Sumaiya রুবাইয়া Rubaiya অর্পিতা Arpita শারমিন Sharmin প্রিয়াঙ্কা Priyanka নাদিয়া Nadia তৃষা Trisha ইশরাত Ishrat ফারজানা Farzana মৌসুমী Mousumi তানিয়া Tania নাজমুন Nazmun রোকেয়া Rokeya নিলুফার Nilufar জান্নাতুল Jannatul মরিয়ম Mariam নওশীন Nowsheen সামিয়া Samia রেহানা Rehana তাহমিনা Tahmina নুপুর Nupur সাদিয়া Sadia সাদিয়া লামিয়া Lamia রোকসানা Roksana মালিহা Maliha তাবাসসুম Tabassum লাবণ্য Labonno সুরাইয়া Suraiya মেহজাবীন তানজিলা Tanzila ফাহমিদা Fahmida নওরীন Nowreen সাবিহা Sabiha মিতালী Mitali রুমানা Rumana ফারিয়া Faria নাজিয়া Nazia শিউলি Shiuli নাফিসা Nafisa রুবিনা Rubina শাহনাজ Shahnaz নিশাত Nishat মমতাজ Momtaz লিপি Lipi পপি Popy রহিমা Rahima তাসনিয়া Tasnia';
+    const MALE = 'আয়ান Ayan রাইয়ান Raiyan আরাফ Araf জাওয়াদ Jawad তাহমিদ Tahmid নাফিস Nafis সামিন Samin রিশাদ Rishad ইহান Ihan ফারদিন Fardin অর্ণব Arnab প্রত্যয় Prottoy অনিক Anik সাফওয়ান Safwan ওয়াসিফ Wasif মাহির Mahir তানজিম Tanzim শায়ান Shayan রুদ্র Rudra নিলয় Niloy আদিব Adib যাঈফ Zayef সৌম্য Soumya ইরফান Irfan তানভীর Tanvir মেহেদী Mehedi রাকিবুল Rakibul আরিফুল Ariful শাওন Shaon জাহিদুল Zahidul ইমরান Imran সজীব Sajib আশরাফুল Ashraful রায়হান Rayhan খালিদ Khalid মুনতাসির Muntasir সাদমান Sadman রিজওয়ান Rizwan সাইফুল Saiful মোস্তাফিজুর Mostafizur শামীম Shamim কামরুল Kamrul হাবিবুর Habibur তৌহিদুল Towhidul আহসান Ahsan ফাহিম Fahim তারিকুল Tarikul মাসুদ Masud নাজমুল Nazmul সোহেল Sohel ফারহান Farhan ইফতেখার Iftekhar মাহবুবুর Mahbubur শফিকুল Shafiqul সাকিব Sakib ওয়াসিম Wasim জুবায়ের Jubayer রফিকুল Rafiqul ইয়াসিন Yasin দেবাশীষ Debashish রাশেদ Rashed জাহাঙ্গীর Jahangir বদরুল Badrul অভিজিৎ Avijit ফয়সাল Faisal শাহরিয়ার Shahriar আনোয়ার Anwar তামিম Tamim মাহফুজ Mahfuz ইকবাল Iqbal মোকলেছুর Moklesur সুমন Suman আরিফ Arif জাহিদ Zahid আব্দুল Abdul মিনহাজ Minhaj আনিসুর Anisur';
+    const G = new Map();
+    MALE.split(' ').forEach((n) => G.set(n.normalize(), '👨')); FEMALE.split(' ').forEach((n) => G.set(n.normalize(), '👩'));
+    // a first name counts only when a surname (or a bracket/dash) follows it
+    const RE = new RegExp('(^|[^\\u0980-\\u09FFA-Za-z])(' + [...G.keys()].sort((a, b) => b.length - a.length).join('|') + ')(?= [\\u0980-\\u09FFA-Z])', 'g');
+    function decorate(root) {
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+        while (w.nextNode()) nodes.push(w.currentNode);
+        nodes.forEach((n) => {
+            const el = n.parentElement; if (!el || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) return;
+            const v = n.nodeValue; if (/👨|👩/.test(v)) return;
+            const out = v.normalize().replace(RE, (m, pre, name) => pre + G.get(name) + ' ' + name);
+            if (out !== v.normalize()) n.nodeValue = out;
+        });
+    }
+    const mo = new MutationObserver(() => { mo.disconnect(); try { decorate(document.body); } finally { watch(); } });
+    function watch() { mo.observe(document.body, { childList: true, subtree: true }); }
+    decorate(document.body); watch();
+
+    randomiseCases();
+    const _ra = renderAll; renderAll = function () { try { randomiseCases(); } catch (e) { } return _ra.apply(this, arguments); };
+    renderAll();
+})();
+</script>
+<script>
+/* ===== v25: total MFS app accounts ===== */
+(function () {
+    const users = () => state.v8.mfsUsers || (state.v8.mfsUsers = {});
+    // an app account = approved KYC sign-up, or a customer whose KYC + face verified transaction went through
+    function sync() {
+        if (!state || !state.v8) return;
+        const u = users();
+        const add = (bn, en, accId) => {
+            if (!en) return;
+            if (!u[en]) u[en] = { bn, en, accId: accId || null, day: state.day };
+            else if (accId && !u[en].accId) u[en].accId = accId;
+        };
+        (state.mfsRequests || []).forEach((r) => { if (r.status === 'completed') add(r.customerNameBn, r.customerNameEn, r.accountId); });
+        ((state.v8.mfsAuto && state.v8.mfsAuto.log) || []).forEach((x) => { if (x.ok) add(x.bn, x.en); });
+    }
+    const accountOf = (x) => state.accounts.find((a) => a.id === x.accId) || state.accounts.find((a) => a.customerNameEn === x.en);
+    const isHeld = (x) => { const a = accountOf(x); return !!a && a.status !== 'active'; };
+    function panel() {
+        sync();
+        const list = Object.values(users()).sort((a, b) => b.day - a.day), held = list.filter(isHeld).length, today = list.filter((x) => x.day === state.day).length;
+        const box = (label, n, color) => `<div class="glass-card rounded-xl p-3 text-center"><div class="text-[11px] text-slate-400">${label}</div><div class="text-lg font-extrabold ${color}">${n}</div></div>`;
+        const rows = list.slice(0, 50).map((x) => `<div class="flex justify-between gap-2"><span>${escapeHtml(t(x.bn, x.en))}</span><span class="${isHeld(x) ? 'text-rose-300' : 'text-emerald-300'}">${isHeld(x) ? t('ফ্রিজ/বন্ধ', 'Frozen/closed') : t('সচল', 'Active')}</span></div>`).join('');
+        return `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-cyan-300">👥 ${t('MFS অ্যাপ অ্যাকাউন্ট', 'MFS App Accounts')}</h3>
+            <div class="grid grid-cols-2 gap-2">${box(t('মোট অ্যাকাউন্ট', 'Total accounts'), list.length, 'text-cyan-300')}${box(t('সচল', 'Active'), list.length - held, 'text-emerald-300')}${box(t('ফ্রিজ/বন্ধ', 'Frozen/closed'), held, 'text-rose-300')}${box(t('আজ যুক্ত', 'Added today'), today, 'text-amber-300')}</div>
+            ${rows ? `<div class="text-xs space-y-1" style="max-height:12rem;overflow-y:auto">${rows}</div>` : ''}</div>`;
+    }
+    const _rm = renderMfsTab; renderMfsTab = function () { return panel() + _rm(); };
+    const _oh = advanceOneHour; advanceOneHour = function () { _oh(); try { sync(); } catch (e) { console.warn('v25', e); } };
+    const _nd = advanceNextDay; advanceNextDay = function () { _nd(); try { sync(); } catch (e) { console.warn('v25', e); } };
+    const _mr = handleMfsRequest; handleMfsRequest = function (id, a) { _mr(id, a); sync(); renderAll(); };
+    sync(); renderAll();
+})();
+</script>
+<script>
+/* ===== v26: cyber attacks (hacking / DDoS / software fault) + separate cyber team ===== */
+(function () {
+    const RESPOND = 24; // game hours to order the cyber team
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const now = () => (state.day - 1) * 24 + state.hour;
+    const SVC = {
+        mfs: ['MFS অ্যাপ লেনদেন', 'MFS app transactions'], bill: ['ইউটিলিটি বিল পেমেন্ট', 'Utility bill payment'], fx: ['রেমিট্যান্স', 'Remittance'],
+        cheque: ['আন্তঃব্যাংক চেক ক্লিয়ারিং', 'Interbank cheque clearing'], emi: ['কার্ড EMI আবেদন', 'Card EMI applications'], stmt: ['অনলাইন সেবা অনুরোধ/স্টেটমেন্ট', 'Online requests / statements']
+    };
+    const TYPE = { hack: ['💀 ব্যাংক হ্যাকিং', '💀 Bank Hacking'], ddos: ['🌐 DDoS আক্রমণ', '🌐 DDoS Attack'], soft: ['🐞 সফটওয়্যার ত্রুটি', '🐞 Software Fault'] };
+    const SOFT = [['পেমেন্ট গেটওয়ে ক্র্যাশ', 'Payment gateway crash'], ['ডাটাবেস সিঙ্ক ব্যর্থতা', 'Database sync failure'], ['সার্ভার মেমরি লিক', 'Server memory leak'], ['API টাইমআউট', 'API timeouts'], ['আপডেটের পর সেশন বাগ', 'Post-update session bug']];
+    function store() {
+        if (!state.v8.cyber) {
+            const team = [['নেটওয়ার্ক সিকিউরিটি ইঞ্জিনিয়ার', 'Network Security Engineer'], ['সফটওয়্যার ডেভেলপার', 'Software Developer'], ['সার্ভার ও ডাটাবেস অ্যাডমিন', 'Server & Database Admin']]
+                .map((r, i) => { const p = generateCustomerPair(state); return { id: 'CY-' + (i + 1), bn: p.bn, en: p.en, rBn: r[0], rEn: r[1] }; });
+            state.v8.cyber = { team, list: [], seq: 0, lastAt: now() };
+        }
+        return state.v8.cyber;
+    }
+    const active = () => store().list.filter((x) => x.status !== 'done');
+    const downNow = () => new Set(active().flatMap((x) => x.down || []));
+    window.v26Down = (k) => { try { const d = downNow(); return k ? d.has(k) : d.size > 0; } catch (e) { return false; } };
+    const rep = (n) => { state.reputation = Math.max(0, Math.min(100, state.reputation + n)); };
+    const nm = (x) => t(TYPE[x.type][0], TYPE[x.type][1]);
+    const names = (keys, i) => keys.map((k) => SVC[k][i]).join(', ');
+    const alertPop = (id, x, bn, en) => { if (window.v8Pop) window.v8Pop(id, '🚨', TYPE[x.type][0], TYPE[x.type][1], bn, en, [{ bn: 'পোর্টাল খুলুন', en: 'Open portal', fn: () => switchTab('portal') }], 0, 'bg-rose-950/95 border-rose-500/60 text-rose-100'); };
+
+    function create(type) {
+        const c = store(), p = state.v8.portal || {};
+        const x = { id: 'INC-' + (++c.seq), type, at: now(), status: 'open', late: false, down: [], tick: now() };
+        const keys = Object.keys(SVC).sort(() => Math.random() - 0.5);
+        let bn, en;
+        if (type === 'hack') {
+            x.amount = Math.max(0, Math.round(state.capital * rnd(8, 20) / 100 / 1000) * 1000);
+            addLedgerEntry(state, 'Cyber Theft (held by hackers)', x.amount, 'out', 'হ্যাকাররা রিজার্ভ থেকে টাকা সরিয়েছে (সাময়িক)', 'Hackers moved money out of reserve (temporary)');
+            rep(-6);
+            bn = `হ্যাকাররা রিজার্ভ থেকে ${formatMoney(x.amount)} সরিয়ে নিয়েছে!`; en = `Hackers took ${formatMoney(x.amount)} from the reserve!`;
+        } else if (type === 'ddos') {
+            x.down = keys.slice(0, rnd(4, keys.length)); rep(-(p.fw >= 3 ? 4 : 8));
+            bn = `সার্ভার অচল। বন্ধ: ${names(x.down, 0)}`; en = `Server is down. Blocked: ${names(x.down, 1)}`;
+        } else {
+            const s = SOFT[rnd(0, SOFT.length - 1)]; x.sBn = s[0]; x.sEn = s[1]; x.down = keys.slice(0, rnd(1, 2)); rep(-2);
+            bn = `${s[0]}। বন্ধ: ${names(x.down, 0)}`; en = `${s[1]}. Blocked: ${names(x.down, 1)}`;
+        }
+        c.list.unshift(x); c.lastAt = now();
+        if (c.list.length > 20) c.list = c.list.filter((o) => o.status !== 'done').concat(c.list.filter((o) => o.status === 'done').slice(0, 10));
+        pushMessage('সাইবার সিকিউরিটি টিম', 'Cyber Security Team', `${TYPE[type][0]}: ${bn} ১ দিনের মধ্যে টিমকে কাজ শুরু করতে বলুন।`, `${TYPE[type][1]}: ${en} Order the team to start within 1 day.`);
+        alertPop('cy-' + x.id + '-' + c.lastAt, x, `${bn} ১ দিনের মধ্যে টিমকে কাজ দিন।`, `${en} Assign the team within 1 day.`);
+        return x;
+    }
+    window.v26Create = create;
+
+    function spawn(chance) {
+        const c = store(), p = state.v8.portal || {};
+        if (state.day < 2 || now() - c.lastAt < 36 || Math.random() >= chance) return;
+        const w = { hack: p.twofa ? 0.2 : 0.35, ddos: p.fw >= 3 ? 0.12 : p.fw === 2 ? 0.22 : 0.35, soft: 0.3 };
+        const free = Object.keys(w).filter((k) => !active().some((x) => x.type === k));
+        if (!free.length) return;
+        let r = Math.random() * free.reduce((s, k) => s + w[k], 0);
+        create(free.find((k) => (r -= w[k]) <= 0) || free[0]);
+    }
+
+    function tick() {
+        active().forEach((x) => {
+            if (x.status === 'fixing' && now() >= x.doneAt) {
+                x.status = 'done'; x.down = [];
+                if (x.type === 'hack') addLedgerEntry(state, 'Cyber Funds Recovered', x.amount, 'in', 'সাইবার টিম হ্যাক হওয়া টাকা রিজার্ভে ফেরত এনেছে', 'Cyber team returned the stolen money to reserve');
+                rep(x.late ? (x.type === 'ddos' ? 12 : 3) : (x.type === 'soft' ? 2 : 5));
+                const bn = x.type === 'hack' ? `সমাধান সম্পন্ন — ${formatMoney(x.amount)} রিজার্ভে ফেরত এসেছে।` : 'সমাধান সম্পন্ন — অনলাইন সেবা আবার চালু।';
+                const en = x.type === 'hack' ? `Resolved — ${formatMoney(x.amount)} is back in the reserve.` : 'Resolved — online services are back.';
+                pushMessage('সাইবার সিকিউরিটি টিম', 'Cyber Security Team', `${TYPE[x.type][0]}: ${bn}`, `${TYPE[x.type][1]}: ${en}`);
+                showToast(`✅ ${nm(x)}: ${t(bn, en)}`, 'success');
+                return;
+            }
+            // angry customers while the problem lasts
+            while (now() - x.tick >= 6) { x.tick += 6; if (x.type !== 'soft') rep(-1); }
+            if (x.status === 'open' && !x.late && now() - x.at >= RESPOND) {
+                x.late = true;
+                if (x.type === 'hack') recordInspectionMistake('হ্যাকিংয়ের ১ দিনের মধ্যে সাইবার টিমকে কাজে লাগানো হয়নি', 'Cyber team not ordered within 1 day of the hack', 50000);
+                else if (x.type === 'ddos') { state.reputation = Math.min(state.reputation, 20); showToast(t('DDoS সমাধান শুরু না করায় রেপুটেশন ২০%-এ নেমে গেছে!', 'DDoS ignored — reputation fell to 20%!'), 'error'); }
+                else rep(-5);
+                alertPop('cylate-' + x.id, x, 'সময় পেরিয়ে গেছে! এখনই টিমকে কাজ দিন।', 'Deadline missed! Assign the team now.');
+            }
+        });
+    }
+
+    const busy = (id) => active().find((x) => x.status === 'fixing' && x.by === id);
+    window.v26Assign = function (incId, staffId) {
+        const x = active().find((o) => o.id === incId), s = store().team.find((o) => o.id === staffId);
+        if (!x || !s || x.status !== 'open') return;
+        if (busy(staffId)) return showToast(t('এই স্টাফ অন্য কাজে ব্যস্ত।', 'This engineer is busy.'), 'error');
+        x.status = 'fixing'; x.by = staffId; x.days = rnd(1, 3); x.doneAt = now() + x.days * 24;
+        showToast(t(`${s.bn} কাজ শুরু করেছেন — সময় লাগবে ${x.days} দিন।`, `${s.en} started — needs ${x.days} day(s).`), 'success');
+        saveGameState(); renderAll();
+    };
+
+    function panel() {
+        const c = store();
+        const inc = active().map((x) => {
+            const s = c.team.find((o) => o.id === x.by);
+            const state_ = x.status === 'fixing'
+                ? `<div class="text-cyan-300">🛠 ${escapeHtml(t(s.bn, s.en))} — ${t(`মোট ${x.days} দিন, বাকি প্রায় ${Math.max(1, x.doneAt - now())} ঘণ্টা`, `${x.days} day(s) total, about ${Math.max(1, x.doneAt - now())}h left`)}</div>`
+                : `<div class="${x.late ? 'text-rose-300' : 'text-amber-300'}">${x.late ? t('⚠️ সময় পেরিয়ে গেছে', '⚠️ Deadline missed') : t(`⏳ কাজ দিতে বাকি ${RESPOND - (now() - x.at)} ঘণ্টা`, `⏳ ${RESPOND - (now() - x.at)}h left to assign`)}</div>
+                   <div class="flex flex-wrap gap-2">${c.team.filter((m) => !busy(m.id)).map((m) => `<button type="button" onclick="v26Assign('${x.id}','${m.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold text-xs cursor-pointer">▶ ${escapeHtml(t(m.bn, m.en))}</button>`).join('') || t('সব স্টাফ ব্যস্ত', 'All engineers busy')}</div>`;
+            return `<div class="glass-card rounded-xl p-3 text-xs space-y-1" style="border-color:#e11d48"><b class="text-rose-300">${nm(x)}${x.sBn ? ' — ' + t(x.sBn, x.sEn) : ''}</b>
+                ${x.amount ? `<div>${t('হ্যাকারদের কাছে আটকে', 'Held by hackers')}: <b class="text-rose-300">${formatMoney(x.amount)}</b></div>` : ''}
+                ${x.down.length ? `<div>${t('বন্ধ সেবা', 'Blocked services')}: ${names(x.down, isBn() ? 0 : 1)}</div>` : ''}${state_}</div>`;
+        }).join('');
+        const team = c.team.map((m) => `<div class="flex justify-between gap-2"><span>${escapeHtml(t(m.bn, m.en))} <span class="text-slate-400">(${t(m.rBn, m.rEn)})</span></span><span class="${busy(m.id) ? 'text-amber-300' : 'text-emerald-300'}">${busy(m.id) ? t('ব্যস্ত', 'Busy') : t('ফ্রি', 'Free')}</span></div>`).join('');
+        return `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-rose-300">🛡 ${t('সাইবার সিকিউরিটি সেন্টার', 'Cyber Security Center')}</h3>
+            ${inc || `<div class="text-xs text-emerald-300">${t('এখন কোনো আক্রমণ বা ত্রুটি নেই।', 'No attack or fault right now.')}</div>`}
+            <div class="text-xs space-y-1"><b class="text-cyan-300">👨‍💻 ${t('সাইবার ও সফটওয়্যার টিম', 'Cyber & Software Team')}</b>${team}</div></div>`;
+    }
+    const _rp = renderPortalTab; renderPortalTab = function () { return panel() + _rp(); };
+
+    // blocked online actions
+    const guard = (k, fn) => function () {
+        if (window.v26Down(k)) return showToast(t(`সার্ভার সমস্যায় ${SVC[k][0]} বন্ধ আছে (পোর্টাল ট্যাব দেখুন)।`, `${SVC[k][1]} is down due to a server problem (see Portal tab).`), 'error');
+        return fn.apply(this, arguments);
+    };
+    handleMfsRequest = guard('mfs', handleMfsRequest);
+    handleUtilityBill = guard('bill', handleUtilityBill);
+    settleRemittance = guard('fx', settleRemittance);
+    if (window.v10Fx) window.v10Fx = guard('fx', window.v10Fx);
+    if (window.v24Inspect) window.v24Inspect = guard('cheque', window.v24Inspect);
+    if (window.v13EmiDecide) window.v13EmiDecide = guard('emi', window.v13EmiDecide);
+    const _dec = window.v8Decide;
+    window.v8Decide = function (id, ok) { const r = state.v8.requests.find((o) => o.id === id); return r && r.channel === 'mfs' ? guard('stmt', _dec)(id, ok) : _dec(id, ok); };
+
+    const _oh = advanceOneHour; advanceOneHour = function () { _oh(); try { if (state.v8) { tick(); spawn(0.012); saveGameState(); renderAll(); } } catch (e) { console.warn('v26 hour', e); } };
+    const _nd = advanceNextDay; advanceNextDay = function () { _nd(); try { if (state.v8) { tick(); spawn(0.12); saveGameState(); renderAll(); } } catch (e) { console.warn('v26 day', e); } };
+    store(); renderAll();
 })();
 </script>
 </body>
