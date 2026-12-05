@@ -2692,9 +2692,9 @@
                         <div class="rounded-2xl p-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 flex items-center justify-between gap-2 flex-wrap">
                             <div class="text-xs">
                                 <strong>⚠️ ${escapeHtml(isBn() ? state.mfsTechError.descBn : state.mfsTechError.descEn)} (${state.mfsTechError.code})</strong>
-                                <div class="text-amber-300/80">${state.mfsTechError.expertAssigned ? t('এক্সপার্ট কাজ করছেন—১ দিন পর সমাধান হবে', 'Expert assigned—resolves in 1 day') : t('সমাধানের জন্য এক্সপার্ট নিয়োগ দিন (১ দিন লাগবে)', 'Assign IT expert to resolve (1 day)')}</div>
+                                <div class="text-amber-300/80">${state.mfsTechError.expertAssigned ? t('সফটওয়্যার টিম কাজ করছে—৫ ঘণ্টা লাগবে', 'Software team is working — 5 hours') : t('অফিস রুম থেকে সফটওয়্যার কর্মী ডাকুন (৫ ঘণ্টা লাগবে)', 'Call software staff (takes 5 hours)')}</div>
                             </div>
-                            ${!state.mfsTechError.expertAssigned ? `<button type="button" onclick="assignTechExpert('mfs')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">${t('এক্সপার্ট নিয়োগ (৳৪৫,০০০)', 'Assign Expert (BDT 45,000)')}</button>` : ''}
+                            ${!state.mfsTechError.expertAssigned ? `<button type="button" onclick="assignTechExpert('mfs')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">${t('কর্মী ডাকুন (৳৪৫,০০০)', 'Call staff (BDT 45,000)')}</button>` : ''}
                         </div>` : ''}
                         ${mfsBannerHtml}
                         <div class="space-y-2">${mfsHtml}</div>
@@ -2795,9 +2795,9 @@
                         <div class="rounded-2xl p-3 bg-rose-500/15 border border-rose-500/40 text-rose-200 flex items-center justify-between gap-2 flex-wrap">
                             <div class="text-xs">
                                 <strong>⚠️ ${escapeHtml(isBn() ? state.portalTechError.descBn : state.portalTechError.descEn)} (${state.portalTechError.code})</strong>
-                                <div class="text-rose-200/80">${state.portalTechError.expertAssigned ? t('এক্সপার্ট নিয়োগপ্রাপ্ত—১ দিন পর সমাধান হবে', 'Expert assigned—resolves in 1 day') : t('সমাধানের জন্য এক্সপার্ট নিয়োগ দিন (১ দিন সময় লাগবে)', 'Assign IT expert to resolve (takes 1 day)')}</div>
+                                <div class="text-rose-200/80">${state.portalTechError.expertAssigned ? t('সফটওয়্যার টিম কাজ করছে—৫ ঘণ্টা লাগবে', 'Software team is working — 5 hours') : t('অফিস রুম থেকে সফটওয়্যার কর্মী ডাকুন (৫ ঘণ্টা লাগবে)', 'Call software staff (takes 5 hours)')}</div>
                             </div>
-                            ${!state.portalTechError.expertAssigned ? `<button type="button" onclick="assignTechExpert('portal')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">${t('এক্সপার্ট নিয়োগ (৳৪৫,০০০)', 'Assign Expert (BDT 45,000)')}</button>` : ''}
+                            ${!state.portalTechError.expertAssigned ? `<button type="button" onclick="assignTechExpert('portal')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">${t('কর্মী ডাকুন (৳৪৫,০০০)', 'Call staff (BDT 45,000)')}</button>` : ''}
                         </div>` : ''}
                         <p class="text-xs text-slate-300">${t('বর্তমান ভার্সন', 'Current Version')}: <strong>v${state.portalVersion.toFixed(1)}</strong> • ${t('আপগ্রেডে ১২ ঘণ্টা অনলাইন অফ, ব্রাঞ্চ সচল', 'Upgrade pauses online 12h; branch stays open')}</p>
                         <button type="button" onclick="runPortalUpgrade()" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
@@ -4560,7 +4560,7 @@
         const p = state.v8.portal; if (!p) return;
         Object.keys(KIND).forEach((k) => {
             const K = KIND[k];
-            if (!K.on(p) || list().some((f) => f.k === k && f.status === 'open') || Math.random() >= CHANCE) return;
+            if (!K.on(p) || list().some((f) => f.k === k && (f.status === 'open' || f.status === 'fixing')) || Math.random() >= CHANCE) return;
             const a = state.accounts.length ? state.accounts[Math.floor(Math.random() * state.accounts.length)] : null;
             const c = a ? { bn: a.customerNameBn, en: a.customerNameEn } : generateCustomerPair(state);
             list().unshift({ id: k + '-' + now(), k, nameBn: c.bn, nameEn: c.en, at: now(), status: 'open' });
@@ -4580,7 +4580,7 @@
     function panel() {
         const open = list().filter((f) => f.status === 'open');
         if (!open.length) return '';
-        const rows = open.map((f) => `<div class="glass-card rounded-xl p-3 text-xs space-y-1"><b>📩 ${escapeHtml(t(f.nameBn, f.nameEn))} — ${KIND[f.k].bn}</b><div>${t(KIND[f.k].tBn, KIND[f.k].tEn)}</div><div class="text-amber-300">⏳ ${Math.max(0, 24 - (now() - f.at))} ${t('ঘণ্টা বাকি', 'hours left')}</div><button type="button" onclick="v20Fix('${f.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer">${t('সমাধান করুন (৳৫,০০০)', 'Resolve (BDT 5,000)')}</button></div>`).join('');
+        const rows = open.map((f) => `<div class="glass-card rounded-xl p-3 text-xs space-y-1"><b>📩 ${escapeHtml(t(f.nameBn, f.nameEn))} — ${KIND[f.k].bn}</b><div>${t(KIND[f.k].tBn, KIND[f.k].tEn)}</div><div class="text-amber-300">⏳ ${Math.max(0, 24 - (now() - f.at))} ${t('ঘণ্টা বাকি', 'hours left')}</div><div class="text-cyan-300">👆 ${t('উপরের অফিস রুম থেকে কর্মী ডাকুন (৫ ঘণ্টা লাগবে)', 'Call staff from the office room above (takes 5 hours)')}</div></div>`).join('');
         return `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-rose-300">🚨 ${t('OTP / অটো বিল-পে অভিযোগ', 'OTP / Auto Bill-Pay Complaints')} (${open.length})</h3>${rows}</div>`;
     }
     const _rp = renderPortalTab; renderPortalTab = function () { return panel() + _rp(); };
@@ -4866,6 +4866,7 @@
         const out = src.replace(RE, (m, pre, name) => { const icon = G.get(name); return icon ? pre + icon + ' ' + name : m; });
         if (out !== src) n.nodeValue = out;
     }
+    window.v24Gender = (n) => G.get(String(n).trim().split(' ')[0].normalize());
     function decorate(root) {
         if (root.nodeType === 3) return decorateText(root);
         if (root.nodeType !== 1 || !root.isConnected || /^(SCRIPT|STYLE|CANVAS)$/.test(root.tagName)) return;
@@ -4926,7 +4927,7 @@
         mfs: ['MFS অ্যাপ লেনদেন', 'MFS app transactions'], bill: ['ইউটিলিটি বিল পেমেন্ট', 'Utility bill payment'], fx: ['রেমিট্যান্স', 'Remittance'],
         cheque: ['আন্তঃব্যাংক চেক ক্লিয়ারিং', 'Interbank cheque clearing'], emi: ['কার্ড EMI আবেদন', 'Card EMI applications'], stmt: ['অনলাইন সেবা অনুরোধ/স্টেটমেন্ট', 'Online requests / statements']
     };
-    const TYPE = { hack: ['💀 ব্যাংক হ্যাকিং', '💀 Bank Hacking'], ddos: ['🌐 DDoS আক্রমণ', '🌐 DDoS Attack'], soft: ['🐞 সফটওয়্যার ত্রুটি', '🐞 Software Fault'] };
+    const TYPE = { hack: ['💀 ব্যাংক হ্যাকিং', '💀 Bank Hacking'], ddos: ['🌐 DDoS আক্রমণ', '🌐 DDoS Attack'], soft: ['🐞 সফটওয়্যার ত্রুটি', '🐞 Software Fault'], virus: ['🦠 ভাইরাস আক্রমণ', '🦠 Virus Attack'] };
     const SOFT = [['পেমেন্ট গেটওয়ে ক্র্যাশ', 'Payment gateway crash'], ['ডাটাবেস সিঙ্ক ব্যর্থতা', 'Database sync failure'], ['সার্ভার মেমরি লিক', 'Server memory leak'], ['API টাইমআউট', 'API timeouts'], ['আপডেটের পর সেশন বাগ', 'Post-update session bug']];
     function store() {
         if (!state.v8.cyber) {
@@ -4957,6 +4958,9 @@
         } else if (type === 'ddos') {
             x.down = keys.slice(0, rnd(4, keys.length)); rep(-(p.fw >= 3 ? 4 : 8));
             bn = `সার্ভার অচল। বন্ধ: ${names(x.down, 0)}`; en = `Server is down. Blocked: ${names(x.down, 1)}`;
+        } else if (type === 'virus') {
+            x.down = keys.slice(0, rnd(2, 3)); rep(-5);
+            bn = `সার্ভারে ভাইরাস ঢুকেছে। বন্ধ: ${names(x.down, 0)}`; en = `A virus is in the server. Blocked: ${names(x.down, 1)}`;
         } else {
             const s = SOFT[rnd(0, SOFT.length - 1)]; x.sBn = s[0]; x.sEn = s[1]; x.down = keys.slice(0, rnd(1, 2)); rep(-2);
             bn = `${s[0]}। বন্ধ: ${names(x.down, 0)}`; en = `${s[1]}. Blocked: ${names(x.down, 1)}`;
@@ -4972,7 +4976,7 @@
     function spawn(chance) {
         const c = store(), p = state.v8.portal || {};
         if (state.day < 2 || now() - c.lastAt < 36 || Math.random() >= chance) return;
-        const w = { hack: p.twofa ? 0.2 : 0.35, ddos: p.fw >= 3 ? 0.12 : p.fw === 2 ? 0.22 : 0.35, soft: 0.3 };
+        const w = { hack: p.twofa ? 0.2 : 0.35, ddos: p.fw >= 3 ? 0.12 : p.fw === 2 ? 0.22 : 0.35, soft: 0.3, virus: p.fw >= 3 ? 0.12 : 0.22 };
         const free = Object.keys(w).filter((k) => !active().some((x) => x.type === k));
         if (!free.length) return;
         let r = Math.random() * free.reduce((s, k) => s + w[k], 0);
@@ -4997,19 +5001,20 @@
                 x.late = true;
                 if (x.type === 'hack') recordInspectionMistake('হ্যাকিংয়ের ১ দিনের মধ্যে সাইবার টিমকে কাজে লাগানো হয়নি', 'Cyber team not ordered within 1 day of the hack', 50000);
                 else if (x.type === 'ddos') { state.reputation = Math.min(state.reputation, 20); showToast(t('DDoS সমাধান শুরু না করায় রেপুটেশন ২০%-এ নেমে গেছে!', 'DDoS ignored — reputation fell to 20%!'), 'error'); }
-                else rep(-5);
+                else rep(x.type === 'virus' ? -8 : -5);
                 alertPop('cylate-' + x.id, x, 'সময় পেরিয়ে গেছে! এখনই টিমকে কাজ দিন।', 'Deadline missed! Assign the team now.');
             }
         });
     }
 
-    const busy = (id) => active().find((x) => x.status === 'fixing' && x.by === id);
+    const busy = (id) => active().find((x) => x.status === 'fixing' && x.by === id) || (window.v32Busy && window.v32Busy(id));
     window.v26Assign = function (incId, staffId) {
         const x = active().find((o) => o.id === incId), s = store().team.find((o) => o.id === staffId);
         if (!x || !s || x.status !== 'open') return;
         if (busy(staffId)) return showToast(t('এই স্টাফ অন্য কাজে ব্যস্ত।', 'This engineer is busy.'), 'error');
-        x.status = 'fixing'; x.by = staffId; x.days = rnd(1, 3); x.doneAt = now() + x.days * 24;
-        showToast(t(`${s.bn} কাজ শুরু করেছেন — সময় লাগবে ${x.days} দিন।`, `${s.en} started — needs ${x.days} day(s).`), 'success');
+        x.status = 'fixing'; x.by = staffId; x.days = x.type === 'soft' ? 0 : rnd(1, 3); x.doneAt = now() + (x.type === 'soft' ? 5 : x.days * 24);
+        const dur = x.days ? [`${x.days} দিন`, `${x.days} day(s)`] : ['৫ ঘণ্টা', '5 hours'];
+        showToast(t(`${s.bn} কাজ শুরু করেছেন — সময় লাগবে ${dur[0]}।`, `${s.en} started — needs ${dur[1]}.`), 'success');
         saveGameState(); renderAll();
     };
 
@@ -5018,7 +5023,7 @@
         const inc = active().map((x) => {
             const s = c.team.find((o) => o.id === x.by);
             const state_ = x.status === 'fixing'
-                ? `<div class="text-cyan-300">🛠 ${escapeHtml(t(s.bn, s.en))} — ${t(`মোট ${x.days} দিন, বাকি প্রায় ${Math.max(1, x.doneAt - now())} ঘণ্টা`, `${x.days} day(s) total, about ${Math.max(1, x.doneAt - now())}h left`)}</div>`
+                ? `<div class="text-cyan-300">🛠 ${escapeHtml(t(s.bn, s.en))} — ${t(`মোট ${x.days ? x.days + ' দিন' : '৫ ঘণ্টা'}, বাকি প্রায় ${Math.max(1, x.doneAt - now())} ঘণ্টা`, `${x.days ? x.days + ' day(s)' : '5 hours'} total, about ${Math.max(1, x.doneAt - now())}h left`)}</div>`
                 : `<div class="${x.late ? 'text-rose-300' : 'text-amber-300'}">${x.late ? t('⚠️ সময় পেরিয়ে গেছে', '⚠️ Deadline missed') : t(`⏳ কাজ দিতে বাকি ${RESPOND - (now() - x.at)} ঘণ্টা`, `⏳ ${RESPOND - (now() - x.at)}h left to assign`)}</div>
                    <div class="flex flex-wrap gap-2">${c.team.filter((m) => !busy(m.id)).map((m) => `<button type="button" onclick="v26Assign('${x.id}','${m.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold text-xs cursor-pointer">▶ ${escapeHtml(t(m.bn, m.en))}</button>`).join('') || t('সব স্টাফ ব্যস্ত', 'All engineers busy')}</div>`;
             return `<div class="glass-card rounded-xl p-3 text-xs space-y-1" style="border-color:#e11d48"><b class="text-rose-300">${nm(x)}${x.sBn ? ' — ' + t(x.sBn, x.sEn) : ''}</b>
@@ -5028,7 +5033,7 @@
         const team = c.team.map((m) => `<div class="flex justify-between gap-2"><span>${escapeHtml(t(m.bn, m.en))} <span class="text-slate-400">(${t(m.rBn, m.rEn)})</span></span><span class="${busy(m.id) ? 'text-amber-300' : 'text-emerald-300'}">${busy(m.id) ? t('ব্যস্ত', 'Busy') : t('ফ্রি', 'Free')}</span></div>`).join('');
         return `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-rose-300">🛡 ${t('সাইবার সিকিউরিটি সেন্টার', 'Cyber Security Center')}</h3>
             ${inc || `<div class="text-xs text-emerald-300">${t('এখন কোনো আক্রমণ বা ত্রুটি নেই।', 'No attack or fault right now.')}</div>`}
-            <div class="text-xs space-y-1"><b class="text-cyan-300">👨‍💻 ${t('সাইবার ও সফটওয়্যার টিম', 'Cyber & Software Team')}</b>${team}</div></div>`;
+            </div>`;
     }
     const _rp = renderPortalTab; renderPortalTab = function () { return panel() + _rp(); };
 
@@ -5551,6 +5556,316 @@
         saveGameState();
     }
     tidy(); renderAll();
+})();
+</script>
+<script>
+/* ===== v32: software office room (2D animated staff) + the same team handles OTP and other tech faults in 5 hours ===== */
+(function () {
+    const HOURS = 5;
+    const now = () => (state.day - 1) * 24 + state.hour;
+    const team = () => (state.v8.cyber && state.v8.cyber.team) || [];
+    const jobs = () => state.v8.techJobs || (state.v8.techJobs = []);
+    const incidentOf = (id) => ((state.v8.cyber && state.v8.cyber.list) || []).find((x) => x.status === 'fixing' && x.by === id);
+    const jobOf = (id) => jobs().find((j) => j.by === id);
+    window.v32Busy = (id) => !!jobOf(id);
+    const free = () => team().filter((m) => !jobOf(m.id) && !incidentOf(m.id));
+
+    // every small technical problem that is waiting for someone
+    const NAME = { otp: ['OTP সমস্যা', 'OTP fault'], bill: ['অটো বিল-পে সমস্যা', 'Auto bill-pay fault'], portal: ['ওয়েব পোর্টাল এরর', 'Web portal error'], mfs: ['MFS অ্যাপ এরর', 'MFS app error'] };
+    const FEE = { otp: 5000, bill: 5000, portal: 45000, mfs: 45000 };
+    const errOf = (k) => (k === 'portal' ? state.portalTechError : state.mfsTechError);
+    function waiting() {
+        const a = (state.v8.faults || []).filter((f) => f.status === 'open' && !jobs().some((j) => j.ref === f.id)).map((f) => ({ k: f.k, ref: f.id, who: t(f.nameBn, f.nameEn), left: Math.max(0, 24 - (state.day * 24 + state.hour - f.at)) }));
+        ['portal', 'mfs'].forEach((k) => { const e = errOf(k); if (e && !e.expertAssigned) a.push({ k, ref: k, who: e.code, left: null }); });
+        return a;
+    }
+    window.v32Call = function (kind, ref, staffId) {
+        const m = free().find((x) => x.id === staffId) || (!staffId && free()[0]);
+        if (!m) return showToast(t('সব সফটওয়্যার কর্মী এখন ব্যস্ত।', 'All software staff are busy.'), 'error');
+        const f = (kind === 'otp' || kind === 'bill') ? (state.v8.faults || []).find((x) => x.id === ref && x.status === 'open') : null;
+        const e = (kind === 'portal' || kind === 'mfs') ? errOf(kind) : null;
+        if (!f && !(e && !e.expertAssigned)) return;
+        if (state.capital < FEE[kind]) return showToast(t('পর্যাপ্ত মূলধন নেই!', 'Insufficient capital!'), 'error');
+        addLedgerEntry(state, 'Tech Fix Cost', FEE[kind], 'out', `${NAME[kind][0]} সমাধানের খরচ`, `Cost of fixing ${NAME[kind][1]}`);
+        if (f) f.status = 'fixing'; else { e.expertAssigned = true; e.daysLeft = 99; e.byTeam = true; }
+        jobs().push({ kind, ref, code: e ? e.code : '', by: m.id, doneAt: now() + HOURS });
+        showToast(t(`${m.bn} কাজে নেমেছেন — ${HOURS} ঘণ্টা লাগবে।`, `${m.en} is on it — ${HOURS} hours.`), 'success');
+        saveGameState(); renderAll();
+    };
+    // the old "assign expert" buttons now call the in-house team
+    assignTechExpert = function (target) { window.v32Call(target, target); };
+    window.v20Fix = function (id) { const f = (state.v8.faults || []).find((x) => x.id === id); if (f) window.v32Call(f.k, id); };
+
+    function tick() {
+        if (!state.v8) return;
+        state.v8.techJobs = jobs().filter((j) => {
+            if (now() < j.doneAt) return true;
+            if (j.kind === 'otp' || j.kind === 'bill') { const f = (state.v8.faults || []).find((x) => x.id === j.ref); if (f) f.status = 'fixed'; }
+            else { const e = errOf(j.kind); if (e && e.code === j.code) { if (j.kind === 'portal') state.portalTechError = null; else state.mfsTechError = null; } }
+            state.reputation = Math.min(100, state.reputation + 1);
+            showToast(`✅ ${t(NAME[j.kind][0], NAME[j.kind][1])} ${t('সমাধান হয়েছে (+১ রেপুটেশন)', 'fixed (+1 reputation)')}`, 'success');
+            return false;
+        });
+    }
+    const _oh = advanceOneHour; advanceOneHour = function () { _oh(); try { tick(); saveGameState(); renderAll(); } catch (e) { console.warn('v32 hour', e); } };
+    const _nd = advanceNextDay; advanceNextDay = function () { _nd(); try { tick(); saveGameState(); renderAll(); } catch (e) { console.warn('v32 day', e); } };
+
+    // ---------- the office room ----------
+    const W = 360, H = 230;
+    const main = document.getElementById('workspaceContainer');
+    const sec = document.createElement('section'); sec.id = 'techRoom'; sec.className = 'max-w-7xl mx-auto px-2 mb-3'; sec.style.display = 'none';
+    sec.innerHTML = `<div class="glass-panel rounded-2xl p-3 space-y-2" style="max-width:640px;margin:0 auto"><h3 id="trTitle" class="font-bold text-cyan-300"></h3>
+        <canvas id="trCanvas" style="width:100%;aspect-ratio:${W}/${H};display:block;border-radius:12px;border:1px solid #334155"></canvas><div id="trBody" class="space-y-2 text-xs"></div></div>`;
+    main.parentNode.insertBefore(sec, main);
+    const cv = sec.querySelector('canvas'), g = cv.getContext('2d'), body = sec.querySelector('#trBody');
+    const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * 2 * dpr; cv.height = H * 2 * dpr;
+
+    const female = (m) => !!(window.v24Gender && window.v24Gender(m.bn) === '👩');
+    const seat = (i) => ({ x: 42 + i * 70, y: 122 }), rack = (i) => ({ x: 262 + i * 34, y: 138 });
+    const actors = new Map();
+    const box = (x, y, w, h, c, r = 0) => { g.fillStyle = c; g.beginPath(); if (r && g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+    const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    const oval = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+    const text = (s, x, y, size = 8, c = '#e2e8f0') => { g.fillStyle = c; g.font = `bold ${size}px sans-serif`; g.textAlign = 'center'; g.fillText(s, x, y); };
+    const shade = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
+    const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); };
+    const limb = (pts, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke(); };
+
+    const LOOK = {
+        f: [{ top: ['#be185d', '#9d174d'], scarf: '#fbbf24', leg: '#4c1d95' }, { top: ['#6d28d9', '#4c1d95'], scarf: '#f9a8d4', leg: '#1e293b' }, { top: ['#0f766e', '#115e59'], scarf: '#fde68a', leg: '#312e81' }],
+        m: [{ top: ['#e2e8f0', '#b6c2d1'], tie: '#1d4ed8', leg: '#1e293b' }, { top: ['#7dd3fc', '#38a3d1'], tie: '#0f172a', leg: '#334155' }, { top: ['#86a789', '#5f8163'], tie: null, leg: '#292524' }]
+    };
+    const SKIN = [['#e6b48f', '#c9906a'], ['#c68b62', '#a66d48'], ['#f0c4a0', '#d3a07c']];
+
+    function head(x, y, fem, i, back, ts) {
+        const skin = SKIN[i % 3], hair = ['#1c1412', '#241a16', '#111018'][i % 3];
+        if (fem) { g.fillStyle = hair; g.beginPath(); g.moveTo(x - 8, y - 1); g.quadraticCurveTo(x - 10, y + 13, x - 5, y + 17); g.lineTo(x + 5, y + 17); g.quadraticCurveTo(x + 10, y + 13, x + 8, y - 1); g.fill(); }
+        box(x - 2.4, y + 5, 4.8, 5, skin[1]);
+        if (!back) { dot(x - 6.6, y + .5, 1.6, skin[1]); dot(x + 6.6, y + .5, 1.6, skin[1]); }
+        oval(x, y, 6.6, 7.6, shade(x - 6, y, x + 7, y, skin[0], skin[1]));
+        if (back) { oval(x, y - .6, 7.2, 7.8, hair); if (fem) { dot(x, y + 6, 4.2, hair); box(x - 2, y + 8, 4, 2, '#f472b6', 1); } return; }
+        g.fillStyle = hair; g.beginPath();
+        if (fem) { g.ellipse(x, y - 2.2, 7.4, 6.6, 0, Math.PI, 0); g.quadraticCurveTo(x + 2, y - 5.5, x - 1, y - 6); g.quadraticCurveTo(x - 5, y - 4, x - 7.4, y - 1.5); }
+        else { g.ellipse(x, y - 2.6, 7, 6, 0, Math.PI, 0); g.lineTo(x + 6, y - 3.6); g.quadraticCurveTo(x + 1, y - 6.4, x - 6.8, y - 2.4); }
+        g.fill();
+        const blink = (ts + i * 900) % 3600 < 130;
+        [-2.6, 2.6].forEach((dx) => {
+            limb([[x + dx - 1.5, y - 2.4], [x + dx + 1.5, y - 2.6]], .7, hair);
+            if (blink) limb([[x + dx - 1.2, y], [x + dx + 1.2, y]], .6, '#3f2a20'); else { oval(x + dx, y, 1.3, .95, '#fff'); dot(x + dx, y, .75, '#1c1412'); }
+        });
+        limb([[x, y + .5], [x - .7, y + 2.8], [x + .4, y + 3]], .55, skin[1]);
+        g.strokeStyle = fem ? '#b91c4b' : '#8a4b3a'; g.lineWidth = fem ? 1.1 : .8; g.beginPath(); g.arc(x, y + 3.1, 2.2, .22 * Math.PI, .78 * Math.PI); g.stroke();
+        if (fem) { dot(x - 6.8, y + 3, .9, '#facc15'); dot(x + 6.8, y + 3, .9, '#facc15'); }
+        if (!fem && i % 3 === 1) { g.strokeStyle = '#111827'; g.lineWidth = .7; g.strokeRect(x - 4.6, y - 1.6, 3.8, 3.1); g.strokeRect(x + .8, y - 1.6, 3.8, 3.1); limb([[x - .8, y - .4], [x + .8, y - .4]], .6, '#111827'); }
+    }
+
+    function torso(x, y, h, fem, i) { // y = shoulder line
+        const L = LOOK[fem ? 'f' : 'm'][i % 3], fill = shade(x - 10, y, x + 10, y, L.top[0], L.top[1]);
+        if (fem) { poly([[x - 7.5, y + 1], [x - 4, y - 1.5], [x + 4, y - 1.5], [x + 7.5, y + 1], [x + 6, y + h * .55], [x + 9, y + h + 5], [x - 9, y + h + 5], [x - 6, y + h * .55]], fill); }
+        else { poly([[x - 9.5, y + 1.5], [x - 4, y - 1.5], [x + 4, y - 1.5], [x + 9.5, y + 1.5], [x + 7, y + h], [x - 7, y + h]], fill); box(x - 7, y + h - 2.4, 14, 2.4, '#0f172a'); }
+        return L;
+    }
+    function dress(x, y, h, fem, L) { // collar, tie or dupatta
+        if (fem) { limb([[x - 5.5, y], [x - 1, y + 7], [x + 4.5, y + 1]], 2.6, L.scarf); limb([[x - 5.5, y], [x - 6.5, y + h * .9]], 2.6, L.scarf); return; }
+        poly([[x - 4, y - 1.5], [x, y + 3.5], [x - 1.2, y - 1]], '#fff'); poly([[x + 4, y - 1.5], [x, y + 3.5], [x + 1.2, y - 1]], '#fff');
+        if (L.tie) poly([[x - 1.2, y + 3], [x + 1.2, y + 3], [x + 2, y + 13], [x, y + 16], [x - 2, y + 13]], L.tie);
+        else [6, 10, 14].forEach((d) => dot(x, y + d, .7, '#e7e5e4'));
+        box(x + 3.5, y + 6, 3.4, 4.6, '#f8fafc', .8); // id card
+    }
+
+    // x,y = feet position; pose: walk | work
+    function person(x, y, fem, i, pose, ts, dir) {
+        const L = LOOK[fem ? 'f' : 'm'][i % 3], skin = SKIN[i % 3], walk = pose === 'walk';
+        const c = walk ? Math.sin(ts / 105 + i) : 0, bob = walk ? Math.abs(c) * 1.4 : Math.sin(ts / 650 + i) * .35;
+        oval(x, y + .5, 11, 3.2, 'rgba(0,0,0,.35)');
+        const hip = y - 21 - bob, sh = hip - 18;
+        [[-3, c], [3, -c]].forEach(([dx, s]) => {
+            const fx = x + dx + s * 4.2, fy = y - 1.6 - Math.max(0, s) * 2;
+            limb([[x + dx * .9, hip], [x + dx + s * 2.2, hip + 10], [fx, fy - 1]], 4.6, L.leg);
+            oval(fx + (walk ? (dir || 1) * 1.2 : 0), fy, 3.6, 1.8, '#111111');
+        });
+        const arms = (side) => {
+            const sx = x + side * 7.6;
+            if (pose === 'work') { const k = Math.sin(ts / 120 + side * 2 + i) * 2.4; limb([[sx, sh + 3], [sx + side * 4.5, sh + 10], [x + side * 6.5, sh + 1 + k]], 3.6, L.top[1]); dot(x + side * 6.5, sh + .5 + k, 2, skin[0]); return; }
+            const s = c * -side * 4.5;
+            limb([[sx, sh + 3], [sx + side * 1.6 + s * .5, sh + 12], [sx + side + s, sh + 20]], 3.6, L.top[1]); dot(sx + side + s, sh + 21, 2, skin[0]);
+        };
+        arms(-1); arms(1);
+        torso(x, sh, 19, fem, i);
+        if (pose !== 'work') dress(x, sh, 19, fem, L); else if (fem) limb([[x - 6, sh + 1], [x + 3, sh + 12]], 3, L.scarf);
+        head(x, sh - 9, fem, i, pose === 'work', ts);
+        if (pose === 'work') { arms(-1); arms(1); }
+    }
+
+    function chair(i) {
+        const s = seat(i), x = s.x - 6;
+        oval(x, s.y + 25, 15, 4, 'rgba(0,0,0,.3)');
+        box(x - 1.5, s.y + 6, 3, 14, '#64748b');
+        [[-12, 23], [0, 26], [12, 23]].forEach(([dx, dy]) => { limb([[x, s.y + 19], [x + dx, s.y + dy]], 1.8, '#475569'); dot(x + dx, s.y + dy + 1, 1.8, '#0f172a'); });
+        box(x - 12, s.y - 38, 24, 34, shade(x - 12, 0, x + 12, 0, '#374151', '#111827'), 9);
+        box(x - 8, s.y - 34, 16, 24, 'rgba(255,255,255,.06)', 6);
+        box(x - 14, s.y - 15, 4, 9, '#1f2937', 2); box(x + 10, s.y - 15, 4, 9, '#1f2937', 2);
+    }
+    function sitting(i, fem, ts) {
+        const s = seat(i), x = s.x - 6, sh = s.y - 22 + Math.sin(ts / 800 + i) * .35, L = torso(x, sh, 20, fem, i);
+        dress(x, sh, 20, fem, L); head(x + Math.sin(ts / 1900 + i * 2) * .8, sh - 9, fem, i, false, ts);
+    }
+    function desk(i, occupied, ts, fem) {
+        const s = seat(i), top = s.y - 7;
+        // legs, drawer unit and a modesty panel
+        box(s.x - 29, top + 6, 3, 26, '#4a2c17'); box(s.x + 12, top + 6, 18, 25, shade(s.x + 12, 0, s.x + 30, 0, '#7c4a24', '#5b3417'), 1);
+        [11, 19].forEach((d) => { box(s.x + 14, top + d, 14, 6, '#6b3f1e', 1); box(s.x + 18, top + d + 2, 6, 1.2, '#d6b98c'); });
+        box(s.x - 26, top + 6, 38, 11, '#5b3417');
+        poly([[s.x - 28, top - 3], [s.x + 28, top - 3], [s.x + 32, top + 4], [s.x - 32, top + 4]], shade(0, top - 3, 0, top + 4, '#c98a4b', '#a86a31'));
+        box(s.x - 32, top + 4, 64, 2.6, '#7c4a24');
+        // monitor, angled beside the person
+        oval(s.x + 17, top - .5, 8, 1.8, '#1f2937'); box(s.x + 15.6, top - 9, 3, 9, '#374151');
+        box(s.x + 5, top - 28, 25, 20, '#0b0f19', 2); box(s.x + 6.5, top - 26.5, 22, 16, occupied ? shade(0, top - 26, 0, top - 10, '#0f2a3d', '#071521') : '#111827');
+        if (occupied) {
+            const col = ['#7dd3fc', '#86efac', '#fca5a5', '#fde68a'], roll = Math.floor(ts / 420) + i;
+            for (let l = 0; l < 5; l++) box(s.x + 8.5 + ((roll + l) % 3) * 2, top - 24.5 + l * 3, 5 + ((roll + l * 5) % 11), 1.1, col[(roll + l) % 4]);
+            g.fillStyle = 'rgba(125,211,252,.08)'; g.beginPath(); g.ellipse(s.x + 4, top - 14, 18, 14, 0, 0, 7); g.fill();
+        } else dot(s.x + 17.5, top - 18.5, 1.2, '#334155');
+        poly([[s.x - 17, top - 1], [s.x + 4, top - 1], [s.x + 5, top + 2.4], [s.x - 18, top + 2.4]], '#cbd5e1');
+        for (let k = 0; k < 8; k++) box(s.x - 15 + k * 2.4, top, 1.4, .9, '#64748b');
+        oval(s.x + 9, top + 1, 2.2, 1.4, '#e2e8f0');
+        // mug with steam
+        box(s.x - 27, top - 6, 5, 6, ['#ef4444', '#f8fafc', '#3b82f6'][i % 3], 1);
+        g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .7; g.beginPath(); const w = Math.sin(ts / 300 + i) * 1.6; g.moveTo(s.x - 24.5, top - 7); g.quadraticCurveTo(s.x - 24.5 + w, top - 11, s.x - 24.5, top - 14); g.stroke();
+        if (occupied) { // arms resting on the keyboard
+            const L = LOOK[fem ? 'f' : 'm'][i % 3], skin = SKIN[i % 3], x = s.x - 6;
+            [-1, 1].forEach((side) => {
+                const tap = Math.floor(ts / 170 + i + (side > 0 ? 1 : 0)) % 2 * .9;
+                limb([[x + side * 8, s.y - 19], [x + side * 11, s.y - 9], [x + side * 5.5, s.y - 8]], 3.8, L.top[1]);
+                oval(x + side * 4.4, s.y - 7.4 + tap, 2.3, 1.6, skin[0]);
+            });
+        }
+    }
+
+    function rackUnit(i, ts, trouble) {
+        const r = rack(i), x = r.x - 14, y = 40;
+        oval(r.x + 2, y + 76, 18, 3.5, 'rgba(0,0,0,.45)');
+        poly([[x + 28, y], [x + 33, y - 4], [x + 33, y + 70], [x + 28, y + 74]], '#1f2937');
+        poly([[x, y], [x + 5, y - 4], [x + 33, y - 4], [x + 28, y]], '#64748b');
+        box(x, y, 28, 74, shade(x, 0, x + 28, 0, '#4b5563', '#2b3444'));
+        for (let l = 0; l < 7; l++) {
+            const yy = y + 4 + l * 10;
+            box(x + 2.5, yy, 23, 8, '#0a0f1a', 1);
+            for (let v = 0; v < 5; v++) box(x + 10 + v * 2.2, yy + 2, 1, 4, '#1e293b');
+            const on = (Math.floor(ts / 230) + l * 2 + i * 3) % 4;
+            dot(x + 5.5, yy + 4, 1.2, on ? (trouble ? '#fb7185' : '#4ade80') : '#14532d'); dot(x + 8.2, yy + 4, .9, on === 2 ? '#fbbf24' : '#3f3f46');
+            dot(x + 22.5, yy + 4, 1, on === 1 ? '#7dd3fc' : '#0c4a6e');
+        }
+        poly([[x + 3, y], [x + 10, y], [x + 3, y + 40]], 'rgba(255,255,255,.07)');
+    }
+
+    function background(ts, trouble) {
+        const h = state.hour, night = h < 6 || h >= 18, dusk = h >= 16 && h < 18;
+        // wall, floor in perspective
+        box(0, 0, 232, 100, shade(0, 0, 0, 100, '#d9d3c7', '#b9b1a2'));
+        box(0, 96, 230, 4, '#6b5f4e');
+        box(0, 100, 232, H - 100, shade(0, 100, 0, H, '#8a6a4a', '#b08a63'));
+        g.strokeStyle = 'rgba(60,35,15,.28)'; g.lineWidth = .7;
+        for (let k = -8; k <= 16; k++) { g.beginPath(); g.moveTo(115 + (k - 4) * 18, 100); g.lineTo(115 + (k - 4) * 34, H); g.stroke(); }
+        [108, 120, 136, 156, 182, 214].forEach((y) => { g.beginPath(); g.moveTo(0, y); g.lineTo(230, y); g.stroke(); });
+        // window with the city, following game time
+        box(10, 26, 60, 44, '#f8fafc', 2); box(13, 29, 54, 38, shade(0, 29, 0, 67, night ? '#0b1437' : dusk ? '#fb923c' : '#60a5fa', night ? '#1e2a5a' : dusk ? '#fde68a' : '#dbeafe'));
+        if (night) { dot(56, 37, 4, '#f1f5f9'); [[20, 34], [32, 40], [44, 33], [26, 46]].forEach(([a, b]) => dot(a, b, .7, '#fff')); } else dot(56, dusk ? 46 : 37, 4.5, '#fef08a');
+        [[13, 52, 9], [22, 46, 11], [33, 55, 8], [41, 49, 12], [53, 54, 14]].forEach(([bx, by, bw], n) => { box(bx, by, bw, 67 - by, night ? '#111827' : '#64748b'); for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) if ((a + b + n) % 3) box(bx + 2 + a * 4, by + 3 + b * 4, 2, 2, night ? '#fde047' : '#cbd5e1'); });
+        box(39, 29, 2, 38, '#f8fafc'); box(13, 47, 54, 1.5, '#f8fafc'); box(8, 70, 64, 3, '#a8a29e', 1);
+        // whiteboard
+        box(142, 30, 54, 36, '#94a3b8', 2); box(144, 32, 50, 32, '#f8fafc');
+        limb([[148, 40], [166, 40]], 1.2, '#2563eb'); limb([[148, 46], [160, 46]], 1.2, '#2563eb');
+        g.strokeStyle = '#dc2626'; g.lineWidth = 1; g.strokeRect(170, 37, 9, 7); g.strokeRect(182, 49, 9, 7); limb([[174, 44], [174, 52], [182, 52]], 1, '#dc2626');
+        limb([[148, 58], [154, 53], [160, 56], [166, 49]], 1.1, '#16a34a');
+        // clock
+        dot(108, 40, 12, '#374151'); dot(108, 40, 10.2, '#fff');
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; dot(108 + Math.cos(a) * 8.4, 40 + Math.sin(a) * 8.4, .6, '#475569'); }
+        const a = (h % 12) / 12 * Math.PI * 2 - Math.PI / 2; limb([[108, 40], [108 + Math.cos(a) * 5.4, 40 + Math.sin(a) * 5.4]], 1.5, '#111827'); limb([[108, 40], [108, 32.6]], .9, '#111827');
+        // ceiling lamps
+        [60, 168].forEach((x) => { box(x - 22, 0, 44, 5, '#f8fafc', 2); poly([[x - 22, 5], [x + 22, 5], [x + 44, 96], [x - 44, 96]], night ? 'rgba(254,240,138,.12)' : 'rgba(255,255,255,.07)'); });
+        // plant
+        oval(214, 99, 12, 3, 'rgba(0,0,0,.25)'); poly([[207, 80], [221, 80], [218, 98], [210, 98]], '#9a3412'); box(206, 78, 16, 4, '#b45309', 1);
+        [[-9, 66, -.7], [8, 64, .7], [-3, 56, -.2], [4, 70, 1], [-8, 74, -1.1], [1, 62, .1]].forEach(([dx, y, rot], n) => { g.save(); g.translate(214 + dx, y); g.rotate(rot); oval(0, 0, 4, 9, n % 2 ? '#15803d' : '#22c55e'); limb([[0, -7], [0, 7]], .5, '#14532d'); g.restore(); });
+        // server room: raised floor, cable tray, cooling unit
+        box(232, 0, 128, 112, shade(0, 0, 0, 112, '#0b1220', '#1e293b')); box(232, 112, 128, H - 112, shade(0, 112, 0, H, '#334155', '#475569'));
+        g.strokeStyle = 'rgba(148,163,184,.25)'; g.lineWidth = .8;
+        for (let x = 240; x <= 360; x += 24) { g.beginPath(); g.moveTo(x, 112); g.lineTo(x + (x - 296) * .7, H); g.stroke(); }
+        [126, 146, 172, 206].forEach((y) => { g.beginPath(); g.moveTo(232, y); g.lineTo(360, y); g.stroke(); });
+        box(236, 24, 120, 5, '#374151'); ['#f59e0b', '#38bdf8', '#ef4444'].forEach((col, n) => limb([[240, 25 + n * 1.6], [262, 30 + n], [296, 25 + n], [330, 31 + n], [354, 25 + n]], .9, col));
+        for (let i = 0; i < 3; i++) rackUnit(i, ts, trouble);
+        if (trouble && Math.floor(ts / 450) % 2) { dot(352, 14, 4, '#f43f5e'); g.fillStyle = 'rgba(244,63,94,.12)'; g.fillRect(232, 0, 128, 112); } else dot(352, 14, 4, '#7f1d1d');
+        text(t('সফটওয়্যার অফিস রুম', 'Software Office'), 112, 16, 10.5, '#1e293b'); text(t('সার্ভার রুম', 'Server Room'), 292, 16, 10.5, '#fca5a5');
+    }
+    function glassWall() {
+        [[0, 150], [196, H]].forEach(([a, b]) => {
+            box(228, a, 5, b - a, 'rgba(165,243,252,.28)'); box(228, a, 1.2, b - a, '#cbd5e1'); box(232, a, 1.2, b - a, '#94a3b8');
+            limb([[229, a + 12], [232, a + 30]], .8, 'rgba(255,255,255,.7)');
+        });
+        box(226, 148, 9, 3, '#cbd5e1'); box(226, 195, 9, 3, '#cbd5e1');
+    }
+
+    function draw(ts) {
+        g.setTransform(2 * dpr, 0, 0, 2 * dpr, 0, 0);
+        const trouble = ((state.v8.cyber && state.v8.cyber.list) || []).some((x) => x.status !== 'done') || waiting().length > 0 || jobs().length > 0;
+        background(ts, trouble);
+        const list = team().slice(0, 3), drawn = [];
+        list.forEach((m, i) => {
+            const inc = incidentOf(m.id), job = jobOf(m.id), busy = !!(inc || job), s = seat(i), r = rack(i);
+            let p = actors.get(m.id); if (!p) { p = { x: busy ? r.x : s.x, y: busy ? r.y : s.y, path: [], goal: busy, dir: 1 }; actors.set(m.id, p); }
+            if (p.goal !== busy) { // walk through the aisle and the glass door
+                p.goal = busy;
+                p.path = busy ? [{ x: s.x - 34, y: s.y + 14 }, { x: s.x - 34, y: 188 }, { x: r.x, y: 188 }, r] : [{ x: r.x, y: 188 }, { x: s.x - 34, y: 188 }, { x: s.x - 34, y: s.y + 14 }, s];
+            }
+            let walking = false;
+            if (p.path.length) { const w = p.path[0], dx = w.x - p.x, dy = w.y - p.y, d = Math.hypot(dx, dy); if (Math.abs(dx) > 1) p.dir = Math.sign(dx); if (d <= 2.6) { p.x = w.x; p.y = w.y; p.path.shift(); } else { p.x += dx / d * 2.6; p.y += dy / d * 2.6; } walking = true; }
+            drawn.push({ m, i, p, pose: walking ? 'walk' : busy ? 'work' : 'sit', inc, job });
+        });
+        list.forEach((m, i) => chair(i));
+        drawn.filter((d) => d.pose === 'sit').forEach((d) => sitting(d.i, female(d.m), ts));
+        list.forEach((m, i) => desk(i, drawn[i].pose === 'sit', ts, female(m)));
+        drawn.filter((d) => d.pose !== 'sit').sort((a, b) => a.p.y - b.p.y).forEach((d) => person(d.p.x, d.p.y, female(d.m), d.i, d.pose, ts, d.p.dir));
+        glassWall();
+        drawn.forEach((d) => {
+            const short = t(d.m.bn, d.m.en).split(' ')[0], x = d.pose === 'sit' ? seat(d.i).x : d.p.x, y = d.pose === 'sit' ? seat(d.i).y + 38 : d.p.y + 12;
+            g.font = 'bold 8px sans-serif'; const w = g.measureText(short).width + 10;
+            box(x - w / 2, y - 8.5, w, 11.5, 'rgba(15,23,42,.82)', 5); text(short, x, y, 8, '#f8fafc');
+            if (d.pose === 'work') {
+                const left = Math.max(1, (d.inc ? d.inc.doneAt : d.job.doneAt) - now());
+                box(d.p.x - 16, 25, 32, 12, '#fbbf24', 4); text(`🔧 ${left}${t('ঘ', 'h')}`, d.p.x, 34, 8, '#0f172a');
+                if (Math.floor(ts / 200) % 2) text('✦', d.p.x + 12, d.p.y - 34, 9, '#fde047');
+            }
+        });
+        // soft edge shading
+        const v = g.createRadialGradient(W / 2, H / 2, 90, W / 2, H / 2, 250); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    }
+
+    let sig = '';
+    function controls() {
+        const w = waiting(), f = free();
+        const status = team().map((m) => {
+            const inc = incidentOf(m.id), job = jobOf(m.id);
+            const what = job ? `${t(NAME[job.kind][0], NAME[job.kind][1])} — ${t('বাকি', 'left')} ${Math.max(1, job.doneAt - now())} ${t('ঘণ্টা', 'h')}` : inc ? `${t('সাইবার/সার্ভার সমস্যা', 'Cyber / server incident')} — ${t('বাকি', 'left')} ${Math.max(1, inc.doneAt - now())} ${t('ঘণ্টা', 'h')}` : t('ডেস্কে, ফ্রি', 'At desk, free');
+            return `<div class="flex justify-between gap-2 flex-wrap"><span>${female(m) ? '👩‍💻' : '👨‍💻'} ${escapeHtml(t(m.bn, m.en))} <span class="text-slate-400">(${t(m.rBn, m.rEn)})</span></span><span class="${job || inc ? 'text-amber-300' : 'text-emerald-300'}">${what}</span></div>`;
+        }).join('');
+        const cards = w.map((p) => `<div class="glass-card rounded-xl p-3 space-y-1"><b class="text-amber-200">⚠️ ${t(NAME[p.k][0], NAME[p.k][1])} — ${escapeHtml(p.who)}</b>
+            <div class="text-slate-400">${p.left === null ? t('আজকের মধ্যে কাউকে ডাকুন', 'Call someone today') : t(`কাউকে ডাকার সময় বাকি ${p.left} ঘণ্টা`, `${p.left}h left to call someone`)} • ${t('সমাধানে ৫ ঘণ্টা', 'takes 5 hours')} • ${formatMoney(FEE[p.k])}</div>
+            <div class="flex flex-wrap gap-2">${f.map((m) => `<button type="button" onclick="v32Call('${p.k}','${p.ref}','${m.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold cursor-pointer">📣 ${escapeHtml(t(m.bn, m.en))}</button>`).join('') || t('সবাই ব্যস্ত', 'Everyone is busy')}</div></div>`).join('');
+        return status + cards;
+    }
+    let last = 0, lastCtl = 0;
+    (function loop(ts) {
+        requestAnimationFrame(loop);
+        const show = currentTab === 'portal' && !!(state.v8 && state.v8.cyber);
+        sec.style.display = show ? '' : 'none';
+        if (!show || document.hidden || ts - last < 40) return;
+        last = ts;
+        try {
+            draw(ts);
+            if (ts - lastCtl > 300) { lastCtl = ts; const html = controls(); if (html !== sig) { sig = html; body.innerHTML = html; } sec.querySelector('#trTitle').textContent = '🖥 ' + t('সফটওয়্যার ও সাইবার টিম', 'Software & Cyber Team'); }
+        } catch (e) { console.warn('v32 room', e); }
+    })(0);
+    renderAll();
 })();
 </script>
 </body>
