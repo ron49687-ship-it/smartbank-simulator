@@ -273,8 +273,8 @@
         // v23: new random names (first name x surname)
         const v23Names = () => {
             const P = (s) => s.split(' ').map((x) => x.split(':'));
-            const last = P('চৌধুরী:Chowdhury ভূঁইয়া:Bhuiyan মজুমদার:Majumder সিকদার:Sikder তরফদার:Tarafdar হাওলাদার:Howlader প্রামানিক:Pramanik আকন্দ:Akanda মৃধা:Mridha লস্কর:Laskar চাকমা:Chakma গোস্বামী:Goswami দেওয়ান:Dewan খন্দকার:Khandaker'), out = [];
-            P('আয়ান:Ayan রাইয়ান:Raiyan আরাফ:Araf জাওয়াদ:Jawad তাহমিদ:Tahmid নাফিস:Nafis সামিন:Samin রিশাদ:Rishad ইহান:Ihan ফারদিন:Fardin অর্ণব:Arnab প্রত্যয়:Prottoy অনিক:Anik সাফওয়ান:Safwan ওয়াসিফ:Wasif মাহির:Mahir তানজিম:Tanzim শায়ান:Shayan রুদ্র:Rudra নিলয়:Niloy আদিব:Adib যাঈফ:Zayef সৌম্য:Soumya ইরফান:Irfan').concat(P('আরিশা:Arisha মেহজাবিন:Mehzabin আনিকা:Anika তাসফিয়া:Tasfia ইনায়া:Inaya রাইসা:Raisa সুবাহ:Subah নাবিহা:Nabiha ঐশী:Oishi প্রিয়ন্তী:Priyonti অহনা:Ahona সেঁজুতি:Shejuti মাইশা:Maisha জারিন:Zarin রুশদা:Rushda তাহিয়া:Tahiya আফরা:Afra নুজহাত:Nuzhat শ্রেয়া:Shreya মৌটুসী:Moutushi ওয়ারিশা:Warisha সামান্থা:Samantha ইলমা:Ilma অরিন:Orin')).forEach((f) => last.forEach((l) => out.push({ bn: f[0] + ' ' + l[0], en: f[1] + ' ' + l[1] })));
+            const last = P('চৌধুরী:Chowdhury ভূঁইয়া:Bhuiyan মজুমদার:Majumder সিকদার:Sikder তরফদার:Tarafdar হাওলাদার:Howlader প্রামানিক:Pramanik আকন্দ:Akanda মৃধা:Mridha লস্কর:Laskar চাকমা:Chakma গোস্বামী:Goswami দেওয়ান:Dewan খন্দকার:Khandaker তালুকদার:Talukdar পাটোয়ারী:Patwari বিশ্বাস:Biswas মল্লিক:Mallik ত্রিপুরা:Tripura কাজী:Kazi'), out = [];
+            P('আয়ান:Ayan রাইয়ান:Raiyan আরাফ:Araf জাওয়াদ:Jawad তাহমিদ:Tahmid নাফিস:Nafis সামিন:Samin রিশাদ:Rishad ইহান:Ihan ফারদিন:Fardin অর্ণব:Arnab প্রত্যয়:Prottoy অনিক:Anik সাফওয়ান:Safwan ওয়াসিফ:Wasif মাহির:Mahir তানজিম:Tanzim শায়ান:Shayan রুদ্র:Rudra নিলয়:Niloy আদিব:Adib যাঈফ:Zayef সৌম্য:Soumya ইরফান:Irfan তূর্য:Turjo নভোনীল:Navonil ঋদ্ধ:Riddho অয়ন:Ayon সপ্তর্ষি:Saptarshi আহনাফ:Ahnaf শাফিন:Shafin ইশতি:Ishti মুগ্ধ:Mugdho অরণ্য:Aronno জিহান:Zihan রিদওয়ান:Ridwan স্বপ্নীল:Swapnil তৌসিফ:Tousif আবরার:Abrar দিব্য:Dibbo').concat(P('আরিশা:Arisha মেহজাবিন:Mehzabin আনিকা:Anika তাসফিয়া:Tasfia ইনায়া:Inaya রাইসা:Raisa সুবাহ:Subah নাবিহা:Nabiha ঐশী:Oishi প্রিয়ন্তী:Priyonti অহনা:Ahona সেঁজুতি:Shejuti মাইশা:Maisha জারিন:Zarin রুশদা:Rushda তাহিয়া:Tahiya আফরা:Afra নুজহাত:Nuzhat শ্রেয়া:Shreya মৌটুসী:Moutushi ওয়ারিশা:Warisha সামান্থা:Samantha ইলমা:Ilma অরিন:Orin মেঘলা:Meghla তিতলি:Titli নীরা:Nira আরোহী:Arohi ঋতুপর্ণা:Rituparna ওহী:Ohi পূর্বাশা:Purbasha ইরা:Ira সুমাইতা:Sumaita অদ্রিজা:Adrija নৈঋতা:Noirita জুঁই:Jui আনুশকা:Anushka রোদেলা:Rodela তুবা:Tuba শ্রাবন্তী:Srabonti')).forEach((f) => last.forEach((l) => out.push({ bn: f[0] + ' ' + l[0], en: f[1] + ' ' + l[1] })));
             BILINGUAL_NAMES.splice(0, BILINGUAL_NAMES.length, ...out);
         };
         v23Names();
@@ -3438,8 +3438,9 @@
             state.mfsRequests.push({ id: 'MFS-' + state.day + '-' + state.hour + '-' + rnd(100, 999), type: pk(['cash_in', 'cash_out', 'send_money', 'kyc_signup']), accountId: acc ? acc.id : null, customerNameBn: p.bn, customerNameEn: p.en, amount: rnd(3, 38) * 1000, kyc: Math.random() > 0.15, face: Math.random() > 0.15, status: 'pending' });
             const pend = state.mfsRequests.filter((m) => m.status === 'pending'); if (pend.length > 40) pend.slice(0, pend.length - 40).forEach((m) => { m.status = 'expired'; });
         }
-        if (Math.random() < (night ? 0.4 : 0.2)) {
-            const acc = state.accounts.length ? pk(state.accounts) : null, p = acc ? { bn: acc.customerNameBn, en: acc.customerNameEn } : generateCustomerPair(state), k = pk(KINDS);
+        const holder = window.v31User ? window.v31User() : null;
+        if (holder && Math.random() < (night ? 0.4 : 0.2)) {
+            const acc = { id: holder.accId }, p = holder, k = pk(KINDS);
             const it = { id: 'MI-' + state.day + '-' + state.hour + rnd(10, 99), customerNameBn: p.bn, customerNameEn: p.en, accountId: acc ? acc.id : null, kBn: k[1], kEn: k[2], amount: rnd(20, 250) * 1000, day: state.day, hour: state.hour, suspicious: Math.random() < (night ? 0.7 : 0.5), status: 'open' };
             v.mfsInsp.unshift(it); if (v.mfsInsp.length > 25) v.mfsInsp.length = 25;
             if (it.suspicious && night) window.v8Pop('mi-' + it.id, '🌙', 'MFS রাতের অ্যালার্ট', 'MFS Night Alert', `${it.customerNameBn}: ${it.kBn}`, `${it.customerNameEn}: ${it.kEn}`, [{ bn: 'যাচাই করুন', en: 'Review', fn: () => switchTab('mfs') }], 9000, 'bg-slate-900/95 border-rose-500/60 text-rose-100');
@@ -3461,7 +3462,7 @@
     const _oh = advanceOneHour;
     advanceOneHour = function () { _oh(); try { if (state.v8) genHourly(); } catch (e) { console.warn('v11', e); } };
     const _gdt = generateDailyTraffic;
-    generateDailyTraffic = function () { _gdt(); try { ensure(); state.v8.mfsInsp.forEach((it) => { if (it.status === 'open' && !it.late && state.day - it.day >= 2) { it.late = true; state.reputation = Math.max(0, state.reputation - 4); pushMessage('MFS মনিটর', 'MFS Monitor', `MFS অ্যালার্ট ${it.id} সময়মতো যাচাই হয়নি (−৪ রেপুটেশন)।`, `MFS alert ${it.id} was not reviewed in time (−4 rep).`); } }); } catch (e) { console.warn('v11 daily', e); } };
+    generateDailyTraffic = function () { _gdt(); try { ensure(); state.v8.mfsInsp.forEach((it) => { if (it.status === 'open' && !it.late && state.day > window.v31Add(it.day, 3)) { it.late = true; state.reputation = Math.max(0, state.reputation - 4); pushMessage('MFS মনিটর', 'MFS Monitor', `MFS অ্যালার্ট ${it.id} সময়মতো যাচাই হয়নি (−৪ রেপুটেশন)।`, `MFS alert ${it.id} was not reviewed in time (−4 rep).`); } }); } catch (e) { console.warn('v11 daily', e); } };
     const _rm = renderMfsTab;
     renderMfsTab = function () {
         ensure();
@@ -3493,10 +3494,10 @@
         ensure(); const v = state.v8;
         const acc = accId && state.accounts.find((a) => a.id === accId);
         if (acc && acc.status === 'active') acc.status = 'frozen_mfs';
-        const p = { id: 'PB-' + state.day + '-' + rnd(100, 999), src, customerNameBn: nameBn, customerNameEn: nameEn, accId: acc ? acc.id : null, amount, causeBn, causeEn, guilty, openedDay: state.day, dueDay: state.day + rnd(3, 8), clues: [], status: 'investigating', lastExtra: 0 };
+        const p = { id: 'PB-' + state.day + '-' + rnd(100, 999), src, customerNameBn: nameBn, customerNameEn: nameEn, accId: acc ? acc.id : null, amount, causeBn, causeEn, guilty, openedDay: state.day, dueDay: window.v31Add(state.day, 3), clues: [], status: 'investigating', lastExtra: 0 };
         clue(p); v.probes.unshift(p); if (v.probes.length > 30) { const act = v.probes.filter((x) => x.status === 'investigating' || x.status === 'ready'), dn = v.probes.filter((x) => x.status !== 'investigating' && x.status !== 'ready').slice(0, 12); v.probes = act.concat(dn).sort((x, y) => y.openedDay - x.openedDay); }
         pushMessage('তদন্ত সেল', 'Probe Cell', `${nameBn} এর অ্যাকাউন্ট ফ্রিজ (${causeBn}) — তদন্ত শুরু।`, `${nameEn}'s account frozen (${causeEn}) — investigation started.`);
-        window.v8Pop('pb-' + p.id, '🧊', 'অ্যাকাউন্ট ফ্রিজ — তদন্ত শুরু', 'Account Frozen — Probe Started', `${nameBn}: ${causeBn}। কয়েক দিন পর সিদ্ধান্ত নিন।`, `${nameEn}: ${causeEn}. Decide after a few days.`, [{ bn: 'দেখুন', en: 'Open', fn: () => switchTab('mfs') }], 8000, 'bg-slate-900/95 border-cyan-500/60 text-cyan-100');
+        window.v8Pop('pb-' + p.id, '🧊', 'অ্যাকাউন্ট ফ্রিজ — তদন্ত শুরু', 'Account Frozen — Probe Started', `${nameBn}: ${causeBn}। ৩ কার্যদিবস পর সিদ্ধান্ত নিন।`, `${nameEn}: ${causeEn}. Decide after 3 working days.`, [{ bn: 'দেখুন', en: 'Open', fn: () => switchTab('mfs') }], 8000, 'bg-slate-900/95 border-cyan-500/60 text-cyan-100');
     }
     // ---- hook: MFS inspection freezes start a probe ----
     const _rv = window.v11MfsReview;
@@ -3512,14 +3513,14 @@
         _gdt();
         try {
             ensure(); const v = state.v8;
-            if (Math.random() < 0.08) { const a = pk(state.accounts.filter((x) => x.status === 'active')); if (a) { const c = pk(CAUSES); open('auto', a.customerNameBn, a.customerNameEn, a.id, Math.round(a.balance) || rnd(30, 200) * 1000, c[0], c[1], Math.random() < c[2]); } }
+            if (Math.random() < 0.08) { const u = window.v31User && window.v31User(), a = u && state.accounts.find((x) => x.id === u.accId); if (a) { const c = pk(CAUSES); open('auto', a.customerNameBn, a.customerNameEn, a.id, Math.round(a.balance) || rnd(30, 200) * 1000, c[0], c[1], Math.random() < c[2]); } }
             v.probes.forEach((p) => {
                 if (p.status === 'investigating') {
                     if (p.clues.length < 7 && Math.random() < 0.7) clue(p);
                     if (state.day >= p.dueDay) { p.status = 'ready'; p.readyDay = state.day; window.v8Pop('pr-' + p.id, '🔎', 'তদন্ত শেষ — সিদ্ধান্ত নিন', 'Probe Complete — Decide', `${p.customerNameBn}: স্থায়ী বন্ধ না চালু?`, `${p.customerNameEn}: close permanently or reactivate?`, [{ bn: 'সিদ্ধান্ত', en: 'Decide', fn: () => switchTab('mfs') }], 9000); }
                     if (!p.twist && Math.random() < 0.25) { p.twist = true; state.reputation = Math.max(0, state.reputation - 1); p.clues.push({ day: state.day, sign: 0, bn: 'গ্রাহক ব্রাঞ্চে/হটলাইনে ক্ষোভ জানালেন — ফ্রিজে ভাড়া/বিল আটকে গেছে (−১ রেপুটেশন)', en: 'Customer protested at branch/hotline — rent/bills stuck due to the freeze (−1 rep)' }); }
                 } else if (p.status === 'ready') {
-                    if (state.day - p.readyDay >= 3 && !p.late) { p.late = true; state.reputation = Math.max(0, state.reputation - 2); recordInspectionMistake(`ফ্রিজড অ্যাকাউন্ট ${p.id} এর সিদ্ধান্ত বিলম্বিত — লিগ্যাল নোটিশ`, `Frozen account ${p.id} decision delayed — legal notice`, 20000); }
+                    if (state.day > window.v31Add(p.readyDay, 3) && !p.late) { p.late = true; state.reputation = Math.max(0, state.reputation - 2); recordInspectionMistake(`ফ্রিজড অ্যাকাউন্ট ${p.id} এর সিদ্ধান্ত বিলম্বিত — লিগ্যাল নোটিশ`, `Frozen account ${p.id} decision delayed — legal notice`, 20000); }
                 }
                 if (p.lawsuitDay && state.day >= p.lawsuitDay && !p.paid) { p.paid = true; const c = rnd(40, 120) * 1000; addLedgerEntry(state, 'Wrongful Closure Compensation', c, 'out', `${p.customerNameBn} মামলায় ক্ষতিপূরণ`, `Compensation in ${p.customerNameEn}'s lawsuit`); pushMessage('আদালত', 'Court', `ভুলভাবে অ্যাকাউন্ট বন্ধের মামলায় ${formatMoney(c)} ক্ষতিপূরণ দিতে হলো।`, `Paid ${formatMoney(c)} compensation for wrongful account closure.`); }
             });
@@ -3561,7 +3562,7 @@
             const btn = (a, l, c) => `<button onclick="v12Probe('${p.id}','${a}')" class="px-3 py-1.5 rounded-lg ${c} font-bold text-xs cursor-pointer">${l}</button>`;
             return `<div class="glass-card rounded-xl p-3 text-xs space-y-1.5"><div class="flex justify-between gap-2 flex-wrap"><b>🧊 ${escapeHtml(getName(p))}</b><span class="text-slate-400">${p.id}${p.accId ? ' • ' + p.accId : ''} • ${formatMoney(p.amount)}</span></div><div class="text-amber-200">${t('কারণ', 'Cause')}: ${escapeHtml(t(p.causeBn, p.causeEn))}</div><div class="space-y-0.5">${p.clues.map((c) => `<div>${ico(c.sign)} <span class="text-slate-400">${t('দিন', 'Day')} ${c.day}</span> ${escapeHtml(t(c.bn, c.en))}</div>`).join('')}</div>${done ? `<div class="font-bold ${(p.status === 'closed') === p.guilty ? 'text-emerald-300' : 'text-rose-300'}">${p.status === 'closed' ? t('স্থায়ীভাবে বন্ধ', 'Permanently closed') : t('পুনরায় চালু', 'Reactivated')}</div>` : `<div class="flex gap-2 flex-wrap items-center pt-1">${p.status === 'investigating' ? `<span class="text-cyan-300">⏳ ${t('তদন্ত চলছে', 'Investigating')} (${left} ${t('দিন বাকি', 'day(s) left')})</span>${btn('extra', '🔎 ' + t('অতিরিক্ত তদন্ত (৳৫,০০০)', 'Extra inquiry (BDT 5,000)'), 'bg-amber-400 text-slate-950')}` : `${btn('close', '⛔ ' + t('স্থায়ীভাবে বন্ধ', 'Close permanently'), 'bg-rose-500 text-white')}${btn('reactivate', '✅ ' + t('অ্যাকাউন্ট চালু', 'Reactivate'), 'bg-emerald-500 text-slate-950')}`}</div>`}</div>`;
         };
-        const panel = `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-cyan-300">🧊 ${t('ফ্রিজড অ্যাকাউন্ট তদন্ত', 'Frozen Account Investigations')} <span class="text-xs text-slate-400">(${act.length} ${t('চলমান', 'active')})</span></h3><p class="text-xs text-slate-400">${t('তদন্তে কয়েক দিন লাগে। 🔴 দোষের ইঙ্গিত, 🟢 নির্দোষের ইঙ্গিত, ⚪ অস্পষ্ট — তথ্য ভুলও হতে পারে। শেষে নিজে সিদ্ধান্ত নিন; ভুল হলে পেনাল্টি।', 'Takes a few days. 🔴 points to guilt, 🟢 to innocence, ⚪ unclear — evidence can mislead. Make the final call yourself; wrong calls are penalised.')}</p><div class="grid md:grid-cols-2 gap-3">${ps.slice(0, 10).map(card).join('') || `<p class="text-xs text-slate-400">${t('কোনো ফ্রিজড অ্যাকাউন্ট নেই।', 'No frozen accounts.')}</p>`}</div></div>`;
+        const panel = `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-cyan-300">🧊 ${t('ফ্রিজড অ্যাকাউন্ট তদন্ত', 'Frozen Account Investigations')} <span class="text-xs text-slate-400">(${act.length} ${t('চলমান', 'active')})</span></h3><p class="text-xs text-slate-400">${t('তদন্তে ৩ কার্যদিবস লাগে। 🔴 দোষের ইঙ্গিত, 🟢 নির্দোষের ইঙ্গিত, ⚪ অস্পষ্ট — তথ্য ভুলও হতে পারে। শেষে নিজে সিদ্ধান্ত নিন; ভুল হলে পেনাল্টি।', 'Takes 3 working days. 🔴 points to guilt, 🟢 to innocence, ⚪ unclear — evidence can mislead. Make the final call yourself; wrong calls are penalised.')}</p><div class="grid md:grid-cols-2 gap-3">${ps.slice(0, 10).map(card).join('') || `<p class="text-xs text-slate-400">${t('কোনো ফ্রিজড অ্যাকাউন্ট নেই।', 'No frozen accounts.')}</p>`}</div></div>`;
         return panel + _rm();
     };
     ensure(); renderAll();
@@ -3740,7 +3741,7 @@
         const tone = 'bg-slate-900/95 border-fuchsia-500/50 text-fuchsia-100';
         if (e.choice) { const c = e.choice; log(e.bn, e.en); pop(key, m[2], nm, ne, `${nm} ${e.bn}`, `${ne} ${e.en}`, [{ bn: c.bn, en: c.en, fn: () => { if (c.risk) { if (Math.random() < c.risk) recordInspectionMistake('সন্দেহজনক ক্রিপ্টো-অর্থ গ্রহণের ফলে কমপ্লায়েন্স লঙ্ঘন', 'Accepted suspicious crypto proceeds — compliance breach', 30000); else addLedgerEntry(state, 'Character Deposit', c.cap, 'in', 'ক্রিপ্টো বিক্রয়ের জমা (বৈধ প্রমাণিত)', 'Crypto-sale deposit (proved legitimate)'); } else { addLedgerEntry(state, 'Security Audit', c.loss, 'out', 'নিরাপত্তা অডিট ফী', 'Security audit fee'); state.reputation = Math.min(100, state.reputation + c.rep); } saveGameState(); renderAll(); } }, { bn: c.dbn, en: c.den, fn: () => { if (c.risk) state.reputation = Math.min(100, state.reputation + 1); } }], 0, tone); return; }
         if (e.fx) { const p = generateCustomerPair(state); state.remittances.push({ id: 'FX-' + state.day + '-' + rnd(100, 999), direction: 'inward', customerNameBn: nm, customerNameEn: ne, country: pk(['Saudi Arabia', 'Qatar', 'UAE']), amountBdt: rnd(150, 300) * 1000, status: 'pending', createdDay: state.day, purBn: 'পরিবারের খরচ', purEn: 'Family support', kyc: true, doc: true, suspicious: false }); }
-        if (e.alert) { const acc = pk(state.accounts); v.mfsInsp && v.mfsInsp.unshift({ id: 'MI-' + state.day + '-' + state.hour + rnd(10, 99), customerNameBn: nm, customerNameEn: ne, accountId: acc ? acc.id : null, kBn: 'এজেন্ট পয়েন্টে বারবার ক্যাশ-ইন/আউট', kEn: 'Repeated cash-in/out at agent point', amount: rnd(60, 250) * 1000, day: state.day, hour: state.hour, suspicious: Math.random() < 0.65, status: 'open' }); }
+        if (e.alert) { const u = window.v31User && window.v31User(); u && v.mfsInsp && v.mfsInsp.unshift({ id: 'MI-' + state.day + '-' + state.hour + rnd(10, 99), customerNameBn: u.bn, customerNameEn: u.en, accountId: u.accId, kBn: 'এজেন্ট পয়েন্টে বারবার ক্যাশ-ইন/আউট', kEn: 'Repeated cash-in/out at agent point', amount: rnd(60, 250) * 1000, day: state.day, hour: state.hour, suspicious: Math.random() < 0.65, status: 'open' }); }
         if (e.sec) { const a = pk(state.accounts.filter((x) => x.status === 'active')); if (a) state.accountSecurityCases.push({ id: 'SEC-' + (100 + state.accountSecurityCases.length + 1), accountId: a.id, customerNameBn: a.customerNameBn, customerNameEn: a.customerNameEn, channel: 'Phone', issueBn: 'ভুয়া কলে OTP ফাঁস', issueEn: 'OTP leaked to a fake caller', step: 'reported', deadlineDay: state.day + 2 }); }
         if (e.cond) { const d = state.reputation >= 60 ? 3 : -3; state.reputation = Math.max(0, Math.min(100, state.reputation + d)); log(d > 0 ? 'ইতিবাচক প্রতিবেদন ছাপালেন (+৩)।' : 'নেতিবাচক প্রতিবেদন ছাপালেন (−৩)।', d > 0 ? 'ran a positive story (+3).' : 'ran a negative story (−3).'); pop(key, m[2], nm, ne, e.bn, e.en, [], 7000, tone); return; }
         if (e.cap) addLedgerEntry(state, 'Character Event', e.cap, 'in', `${nm} ${e.bn}`, `${ne} ${e.en}`);
@@ -4633,6 +4634,7 @@
     function autoMfs() {
         if (locked() || (window.v26Down && window.v26Down('mfs'))) return;
         const a = state.v8.mfsAuto;
+        if (window.v29Norm) window.v29Norm();
         state.mfsRequests.forEach((r) => {
             if (r.status !== 'pending' || r.type === 'kyc_signup') return;
             r.auto = true;
@@ -4850,8 +4852,8 @@
     const _rc = renderCounterTab; renderCounterTab = function () { return clearingPanel() + _rc(); };
 
     // ---------- 3. gender icon beside character names ----------
-    const FEMALE = 'আরিশা Arisha মেহজাবিন Mehzabin আনিকা Anika তাসফিয়া Tasfia ইনায়া Inaya রাইসা Raisa সুবাহ Subah নাবিহা Nabiha ঐশী Oishi প্রিয়ন্তী Priyonti অহনা Ahona সেঁজুতি Shejuti মাইশা Maisha জারিন Zarin রুশদা Rushda তাহিয়া Tahiya আফরা Afra নুজহাত Nuzhat শ্রেয়া Shreya মৌটুসী Moutushi ওয়ারিশা Warisha সামান্থা Samantha ইলমা Ilma অরিন Orin নুসরাত Nusrat সাবরিনা Sabrina ফারহানা Farhana মাহমুদা Mahmuda তাসনিম Tasnim সুমাইয়া Sumaiya রুবাইয়া Rubaiya অর্পিতা Arpita শারমিন Sharmin প্রিয়াঙ্কা Priyanka নাদিয়া Nadia তৃষা Trisha ইশরাত Ishrat ফারজানা Farzana মৌসুমী Mousumi তানিয়া Tania নাজমুন Nazmun রোকেয়া Rokeya নিলুফার Nilufar জান্নাতুল Jannatul মরিয়ম Mariam নওশীন Nowsheen সামিয়া Samia রেহানা Rehana তাহমিনা Tahmina নুপুর Nupur সাদিয়া Sadia সাদিয়া লামিয়া Lamia রোকসানা Roksana মালিহা Maliha তাবাসসুম Tabassum লাবণ্য Labonno সুরাইয়া Suraiya মেহজাবীন তানজিলা Tanzila ফাহমিদা Fahmida নওরীন Nowreen সাবিহা Sabiha মিতালী Mitali রুমানা Rumana ফারিয়া Faria নাজিয়া Nazia শিউলি Shiuli নাফিসা Nafisa রুবিনা Rubina শাহনাজ Shahnaz নিশাত Nishat মমতাজ Momtaz লিপি Lipi পপি Popy রহিমা Rahima তাসনিয়া Tasnia';
-    const MALE = 'আয়ান Ayan রাইয়ান Raiyan আরাফ Araf জাওয়াদ Jawad তাহমিদ Tahmid নাফিস Nafis সামিন Samin রিশাদ Rishad ইহান Ihan ফারদিন Fardin অর্ণব Arnab প্রত্যয় Prottoy অনিক Anik সাফওয়ান Safwan ওয়াসিফ Wasif মাহির Mahir তানজিম Tanzim শায়ান Shayan রুদ্র Rudra নিলয় Niloy আদিব Adib যাঈফ Zayef সৌম্য Soumya ইরফান Irfan তানভীর Tanvir মেহেদী Mehedi রাকিবুল Rakibul আরিফুল Ariful শাওন Shaon জাহিদুল Zahidul ইমরান Imran সজীব Sajib আশরাফুল Ashraful রায়হান Rayhan খালিদ Khalid মুনতাসির Muntasir সাদমান Sadman রিজওয়ান Rizwan সাইফুল Saiful মোস্তাফিজুর Mostafizur শামীম Shamim কামরুল Kamrul হাবিবুর Habibur তৌহিদুল Towhidul আহসান Ahsan ফাহিম Fahim তারিকুল Tarikul মাসুদ Masud নাজমুল Nazmul সোহেল Sohel ফারহান Farhan ইফতেখার Iftekhar মাহবুবুর Mahbubur শফিকুল Shafiqul সাকিব Sakib ওয়াসিম Wasim জুবায়ের Jubayer রফিকুল Rafiqul ইয়াসিন Yasin দেবাশীষ Debashish রাশেদ Rashed জাহাঙ্গীর Jahangir বদরুল Badrul অভিজিৎ Avijit ফয়সাল Faisal শাহরিয়ার Shahriar আনোয়ার Anwar তামিম Tamim মাহফুজ Mahfuz ইকবাল Iqbal মোকলেছুর Moklesur সুমন Suman আরিফ Arif জাহিদ Zahid আব্দুল Abdul মিনহাজ Minhaj আনিসুর Anisur';
+    const FEMALE = 'আরিশা Arisha মেহজাবিন Mehzabin আনিকা Anika তাসফিয়া Tasfia ইনায়া Inaya রাইসা Raisa সুবাহ Subah নাবিহা Nabiha ঐশী Oishi প্রিয়ন্তী Priyonti অহনা Ahona সেঁজুতি Shejuti মাইশা Maisha জারিন Zarin রুশদা Rushda তাহিয়া Tahiya আফরা Afra নুজহাত Nuzhat শ্রেয়া Shreya মৌটুসী Moutushi ওয়ারিশা Warisha সামান্থা Samantha ইলমা Ilma অরিন Orin নুসরাত Nusrat সাবরিনা Sabrina ফারহানা Farhana মাহমুদা Mahmuda তাসনিম Tasnim সুমাইয়া Sumaiya রুবাইয়া Rubaiya অর্পিতা Arpita শারমিন Sharmin প্রিয়াঙ্কা Priyanka নাদিয়া Nadia তৃষা Trisha ইশরাত Ishrat ফারজানা Farzana মৌসুমী Mousumi তানিয়া Tania নাজমুন Nazmun রোকেয়া Rokeya নিলুফার Nilufar জান্নাতুল Jannatul মরিয়ম Mariam নওশীন Nowsheen সামিয়া Samia রেহানা Rehana তাহমিনা Tahmina নুপুর Nupur সাদিয়া Sadia সাদিয়া লামিয়া Lamia রোকসানা Roksana মালিহা Maliha তাবাসসুম Tabassum লাবণ্য Labonno সুরাইয়া Suraiya মেহজাবীন তানজিলা Tanzila ফাহমিদা Fahmida নওরীন Nowreen সাবিহা Sabiha মিতালী Mitali রুমানা Rumana ফারিয়া Faria নাজিয়া Nazia শিউলি Shiuli নাফিসা Nafisa রুবিনা Rubina শাহনাজ Shahnaz নিশাত Nishat মমতাজ Momtaz লিপি Lipi পপি Popy রহিমা Rahima তাসনিয়া Tasnia মেঘলা Meghla তিতলি Titli নীরা Nira আরোহী Arohi ঋতুপর্ণা Rituparna ওহী Ohi পূর্বাশা Purbasha ইরা Ira সুমাইতা Sumaita অদ্রিজা Adrija নৈঋতা Noirita জুঁই Jui আনুশকা Anushka রোদেলা Rodela তুবা Tuba শ্রাবন্তী Srabonti';
+    const MALE = 'আয়ান Ayan রাইয়ান Raiyan আরাফ Araf জাওয়াদ Jawad তাহমিদ Tahmid নাফিস Nafis সামিন Samin রিশাদ Rishad ইহান Ihan ফারদিন Fardin অর্ণব Arnab প্রত্যয় Prottoy অনিক Anik সাফওয়ান Safwan ওয়াসিফ Wasif মাহির Mahir তানজিম Tanzim শায়ান Shayan রুদ্র Rudra নিলয় Niloy আদিব Adib যাঈফ Zayef সৌম্য Soumya ইরফান Irfan তানভীর Tanvir মেহেদী Mehedi রাকিবুল Rakibul আরিফুল Ariful শাওন Shaon জাহিদুল Zahidul ইমরান Imran সজীব Sajib আশরাফুল Ashraful রায়হান Rayhan খালিদ Khalid মুনতাসির Muntasir সাদমান Sadman রিজওয়ান Rizwan সাইফুল Saiful মোস্তাফিজুর Mostafizur শামীম Shamim কামরুল Kamrul হাবিবুর Habibur তৌহিদুল Towhidul আহসান Ahsan ফাহিম Fahim তারিকুল Tarikul মাসুদ Masud নাজমুল Nazmul সোহেল Sohel ফারহান Farhan ইফতেখার Iftekhar মাহবুবুর Mahbubur শফিকুল Shafiqul সাকিব Sakib ওয়াসিম Wasim জুবায়ের Jubayer রফিকুল Rafiqul ইয়াসিন Yasin দেবাশীষ Debashish রাশেদ Rashed জাহাঙ্গীর Jahangir বদরুল Badrul অভিজিৎ Avijit ফয়সাল Faisal শাহরিয়ার Shahriar আনোয়ার Anwar তামিম Tamim মাহফুজ Mahfuz ইকবাল Iqbal মোকলেছুর Moklesur সুমন Suman আরিফ Arif জাহিদ Zahid আব্দুল Abdul মিনহাজ Minhaj আনিসুর Anisur তূর্য Turjo নভোনীল Navonil ঋদ্ধ Riddho অয়ন Ayon সপ্তর্ষি Saptarshi আহনাফ Ahnaf শাফিন Shafin ইশতি Ishti মুগ্ধ Mugdho অরণ্য Aronno জিহান Zihan রিদওয়ান Ridwan স্বপ্নীল Swapnil তৌসিফ Tousif আবরার Abrar দিব্য Dibbo';
     const G = new Map();
     MALE.split(' ').forEach((n) => G.set(n.normalize(), '👨')); FEMALE.split(' ').forEach((n) => G.set(n.normalize(), '👩'));
     // a first name counts only when a surname (or a bracket/dash) follows it
@@ -5145,6 +5147,410 @@
         requestAnimationFrame(() => requestAnimationFrame(() => { const w = document.getElementById('workspaceContainer'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); }));
     };
     prune();
+})();
+</script>
+<script>
+/* ===== v29: ATM service desk (manual, no AP, working-day deadlines) + MFS app-account count fix ===== */
+(function () {
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pk = (a) => a[rnd(0, a.length - 1)];
+    const rep = (n) => { state.reputation = Math.max(0, Math.min(100, state.reputation + n)); };
+
+    // ---------- MFS: only account holders send transactions; every sign-up is a new person ----------
+    const users = () => state.v8.mfsUsers || (state.v8.mfsUsers = {});
+    const newPerson = () => {
+        let p; for (let i = 0; i < 40; i++) { p = generateCustomerPair(state); if (!users()[p.en] && !state.accounts.some((a) => a.customerNameEn === p.en)) break; }
+        return p;
+    };
+    window.v29Norm = function () {
+        if (!state || !state.v8) return;
+        const seen = new Set(), taken = new Set();
+        (state.mfsRequests || []).forEach((r) => {
+            while (seen.has(r.id)) r.id += 'x';
+            seen.add(r.id);
+            if (r.status !== 'pending') return;
+            const holders = window.v31Holders ? window.v31Holders() : Object.values(users());
+            if (r.type !== 'kyc_signup' && holders.some((h) => h.en === r.customerNameEn)) return;
+            if (r.type !== 'kyc_signup' && holders.length) {
+                const u = pk(holders); r.customerNameBn = u.bn; r.customerNameEn = u.en; r.accountId = u.accId; return;
+            }
+            // sign-up (or no account holder yet, so the visitor has to open an account first)
+            if (!r.v29 || users()[r.customerNameEn] || taken.has(r.customerNameEn)) {
+                const p = newPerson(); r.type = 'kyc_signup'; r.customerNameBn = p.bn; r.customerNameEn = p.en; r.accountId = null; r.v29 = 1;
+            }
+            taken.add(r.customerNameEn);
+        });
+    };
+    const _mr = handleMfsRequest;
+    handleMfsRequest = function (id, a) {
+        const r = state.mfsRequests.find((x) => x.id === id), was = r && r.status, n = state.accounts.length;
+        _mr(id, a);
+        if (r && was === 'pending' && r.status === 'completed' && r.type === 'kyc_signup' && state.accounts.length > n) {
+            const acc = state.accounts[state.accounts.length - 1];
+            users()[r.customerNameEn] = { bn: r.customerNameBn, en: r.customerNameEn, accId: acc.id, day: state.day };
+            showToast(t(`নতুন MFS অ্যাকাউন্ট! মোট এখন ${Object.keys(users()).length}`, `New MFS account! Total is now ${Object.keys(users()).length}`), 'success');
+            saveGameState(); renderAll();
+        }
+    };
+
+    // ---------- ATM service desk ----------
+    function desk() { return state.v8.atmDesk || (state.v8.atmDesk = { list: [], seq: 0, lastRush: 0 }); }
+    const openList = (type) => desk().list.filter((x) => x.status === 'open' && (!type || x.type === type));
+    const dueIn = (n) => { let d = state.day, left = n; while (left > 0) { d++; if (!isWeekendHoliday(d)) left--; } return d; };
+    const workLeft = (due) => { let n = 0; for (let d = state.day + 1; d <= due; d++) if (!isWeekendHoliday(d)) n++; return n; };
+    const booth = (x) => state.atms.find((a) => a.id === x.atmId) || state.atms[0];
+    const LIMIT = { cash: 5, cctv: 3, outage: 1, rush: 2 };
+    const TITLE = {
+        cash: ['💸 টাকা কেটেছে কিন্তু বের হয়নি', '💸 Debited but no cash'], rush: ['🎉 ক্যাশ চাপ আসছে', '🎉 Cash rush coming'],
+        outage: ['⚡ বুথ অচল', '⚡ Booth down'], cctv: ['📹 CCTV যাচাই', '📹 CCTV check']
+    };
+    const CAUSE = {
+        power: ['লোডশেডিং — বুথে বিদ্যুৎ নেই, UPS শেষ', 'Load shedding — no power, UPS drained'],
+        net: ['নেটওয়ার্ক বিচ্ছিন্ন — সুইচের সাথে সংযোগ নেই', 'Network down — no link to the switch'],
+        part: ['ক্যাশ ডিসপেন্সার জ্যাম — বিদ্যুৎ ও নেটওয়ার্ক ঠিক আছে', 'Cash dispenser jam — power and network are fine']
+    };
+    const FIX = { power: ['⛽ জেনারেটর পাঠান', '⛽ Send generator', 8000], net: ['📡 ISP ইঞ্জিনিয়ার ডাকুন', '📡 Call ISP engineer', 5000], part: ['🔧 হার্ডওয়্যার টেকনিশিয়ান পাঠান', '🔧 Send hardware technician', 12000] };
+    const FOOTAGE = {
+        fraud: [['অচেনা ব্যক্তি মুখ ঢেকে গ্রাহকের কার্ড দিয়ে টাকা তুলছে; গ্রাহক তখন বুথে ছিলেন না।', 'A masked stranger withdraws with the customer’s card; the customer is not there.']],
+        self: [['গ্রাহক নিজেই কার্ড ঢুকিয়ে টাকা গুনে পকেটে রাখছেন।', 'The customer inserts the card, counts the cash and pockets it.'], ['গ্রাহকের সাথে আসা পরিবারের সদস্য তার সামনেই টাকা তুলছেন।', 'A family member withdraws while the customer stands beside them.']],
+        skimmer: [['রাতে একজন কার্ড স্লটে বাড়তি যন্ত্র লাগাচ্ছে ও কিপ্যাডের ওপর ছোট ক্যামেরা বসাচ্ছে।', 'At night someone fits a device on the card slot and a tiny camera above the keypad.']]
+    };
+
+    function add(type, extra, days, bn, en) {
+        const D = desk(); if (openList(type).length >= LIMIT[type]) return null;
+        const a = pk(state.atms);
+        const x = Object.assign({ id: 'ATD-' + (++D.seq), type, atmId: a.id, day: state.day, due: dueIn(days), status: 'open', late: false, seen: false }, extra);
+        D.list.unshift(x);
+        const done = D.list.filter((o) => o.status !== 'open');
+        if (done.length > 20) D.list = D.list.filter((o) => o.status === 'open').concat(done.slice(0, 20));
+        pushMessage('ATM সার্ভিস ডেস্ক', 'ATM Service Desk', `${TITLE[type][0]}: ${bn} সমাধানের শেষ দিন: দিন ${x.due}।`, `${TITLE[type][1]}: ${en} Resolve by day ${x.due}.`);
+        showToast(`🏧 ${t(TITLE[type][0], TITLE[type][1])} (${t('ATM ট্যাব', 'ATM tab')})`, 'info');
+        return x;
+    }
+    function create(type) {
+        const person = () => { const ac = state.accounts.filter((a) => a.status === 'active'); const c = ac.length && Math.random() < 0.6 ? pk(ac) : null; const p = c ? null : generateCustomerPair(state); return { customerNameBn: c ? c.customerNameBn : p.bn, customerNameEn: c ? c.customerNameEn : p.en, accountId: c ? c.id : null }; };
+        if (type === 'cash') { const p = person(), amount = rnd(2, 40) * 500; return add('cash', Object.assign(p, { amount, failed: Math.random() < 0.75 }), 5, `${p.customerNameBn} — ${formatMoney(amount)}।`, `${p.customerNameEn} — ${formatMoney(amount)}.`); }
+        if (type === 'cctv') {
+            const p = person(), truth = pk(['fraud', 'self', 'skimmer']), amount = rnd(4, 50) * 1000;
+            return add('cctv', Object.assign(p, { amount, truth, clue: rnd(0, FOOTAGE[truth].length - 1) }), 3, `${p.customerNameBn} বলছেন তিনি ${formatMoney(amount)} তোলেননি।`, `${p.customerNameEn} says they never withdrew ${formatMoney(amount)}.`);
+        }
+        if (type === 'outage') { const cause = pk(Object.keys(CAUSE)); return add('outage', { cause }, 1, CAUSE[cause][0] + '।', CAUSE[cause][1] + '.'); }
+        if (type === 'rush') {
+            const occ = pk([['ঈদের ছুটি', 'Eid holidays'], ['বেতন সপ্তাহ', 'Salary week'], ['পূজার ছুটি', 'Puja holidays'], ['লম্বা সাপ্তাহিক ছুটি', 'Long weekend']]);
+            desk().lastRush = state.day;
+            return add('rush', { occBn: occ[0], occEn: occ[1], filled: [] }, 2, `${occ[0]} — সব বুথে অতিরিক্ত ক্যাশ লাগবে।`, `${occ[1]} — every booth needs extra cash.`);
+        }
+    }
+    window.v29Create = create;
+
+    function daily() {
+        if (!state.v8 || state.day < 2) return;
+        const D = desk();
+        openList().forEach((x) => {
+            if (x.type === 'outage') rep(-1);
+            if (x.late || state.day <= x.due) return;
+            x.late = true;
+            const a = booth(x);
+            const why = {
+                cash: ['ATM-এ কাটা টাকার অভিযোগ সময়মতো নিষ্পত্তি হয়নি', 'ATM debit complaint not settled in time', 20000],
+                cctv: ['CCTV যাচাই সময়মতো করা হয়নি', 'CCTV check not done in time', 20000],
+                outage: [`${a.nameBn} সময়মতো চালু করা হয়নি`, `${a.nameEn} was not restored in time`, 15000],
+                rush: ['ক্যাশ চাপের আগে বুথে টাকা পাঠানো হয়নি', 'Booths were not loaded before the cash rush', 25000]
+            }[x.type];
+            recordInspectionMistake(why[0], why[1], why[2]);
+            rep(x.type === 'rush' ? -8 : -4);
+            if (x.type === 'rush') { state.atms.forEach((m) => { if (!x.filled.includes(m.id)) m.cash = Math.round(m.cash * 0.1); }); x.status = 'missed'; }
+        });
+        if (Math.random() < 0.35) create('cash');
+        if (Math.random() < 0.18) create('cctv');
+        if (Math.random() < 0.18) create('outage');
+        if (state.day - D.lastRush >= 12 && (state.day % DAYS_PER_MONTH === 27 || Math.random() < 0.05)) create('rush');
+    }
+
+    const find = (id) => desk().list.find((x) => x.id === id && x.status === 'open');
+    const close = (x, bn, en, good) => { x.status = 'done'; x.doneDay = state.day; x.resBn = bn; x.resEn = en; showToast(t(bn, en), good ? 'success' : 'error'); saveGameState(); renderAll(); };
+    const credit = (x) => { const a = state.accounts.find((o) => o.id === x.accountId); if (a) a.balance += x.amount; else addLedgerEntry(state, 'ATM Dispute Refund', x.amount, 'out', `${x.customerNameBn} কে ATM অভিযোগের টাকা ফেরত`, `ATM dispute refund to ${x.customerNameEn}`); };
+
+    window.v29Act = function (id, act, arg) {
+        const x = find(id); if (!x) return;
+        const a = booth(x);
+        if (act === 'check') { x.seen = true; saveGameState(); return renderAll(); }
+        if (x.type === 'cash') {
+            if (!x.seen) return;
+            const refund = act === 'refund', right = refund === x.failed;
+            if (refund) { if (x.failed) credit(x); else addLedgerEntry(state, 'Wrong ATM Refund', x.amount, 'out', 'টাকা বের হওয়ার পরও ভুল করে ফেরত', 'Refunded although cash was dispensed'); }
+            if (!right) { recordInspectionMistake('ATM লগ ও ক্যাশের প্রমাণের উল্টো সিদ্ধান্ত', 'Decision against the ATM log and cash count', 15000); rep(-4); } else rep(2);
+            return close(x, right ? 'অভিযোগ সঠিকভাবে নিষ্পত্তি হয়েছে।' : 'ভুল সিদ্ধান্ত!', right ? 'Complaint settled correctly.' : 'Wrong decision!', right);
+        }
+        if (x.type === 'outage') {
+            const f = FIX[arg]; if (!f) return;
+            addLedgerEntry(state, 'ATM Service Visit', f[2], 'out', `${a.nameBn}: ${f[0]}`, `${a.nameEn}: ${f[1]}`);
+            if (arg !== x.cause) { showToast(t('এতে সমস্যা মেটেনি। কারণটা আবার পড়ুন।', 'That did not fix it. Read the cause again.'), 'error'); saveGameState(); return renderAll(); }
+            rep(1); return close(x, `${a.nameBn} আবার চালু হয়েছে।`, `${a.nameEn} is back online.`, true);
+        }
+        if (x.type === 'cctv') {
+            if (!x.seen) return;
+            const right = act === x.truth;
+            if (act !== 'self') {
+                credit(x);
+                if (right && window.v24Case) window.v24Case('atm_fraud', `${a.nameBn} ATM ${act === 'skimmer' ? 'স্কিমিং' : 'কার্ড জালিয়াতি'} মামলা`, `${a.nameEn} ATM ${act === 'skimmer' ? 'skimming' : 'card fraud'} case`, x.amount);
+                if (act === 'skimmer') addLedgerEntry(state, 'Skimmer Removal & Card Reissue', 10000, 'out', `${a.nameBn} থেকে স্কিমার অপসারণ`, `Skimmer removed at ${a.nameEn}`);
+            }
+            if (!right) { recordInspectionMistake('CCTV ফুটেজের সাথে না মিলিয়ে সিদ্ধান্ত', 'Decision did not match the CCTV footage', 20000); rep(-4); } else rep(2);
+            return close(x, right ? 'ফুটেজ অনুযায়ী সঠিক ব্যবস্থা নেওয়া হয়েছে।' : 'ভুল ব্যবস্থা!', right ? 'Correct action for the footage.' : 'Wrong action!', right);
+        }
+        if (x.type === 'rush') {
+            const m = state.atms.find((o) => o.id === arg); if (!m || x.filled.includes(m.id)) return;
+            const need = Math.max(0, m.maxCash - m.cash);
+            if (state.capital < need) return showToast(t('পর্যাপ্ত মূলধন নেই!', 'Insufficient capital!'), 'error');
+            if (need) addLedgerEntry(state, 'ATM Rush Cash Load', need, 'out', `${m.nameBn} এ অতিরিক্ত ক্যাশ`, `Extra cash to ${m.nameEn}`);
+            m.cash = m.maxCash; m.cashRequested = false; x.filled.push(m.id);
+            if (state.atms.every((o) => x.filled.includes(o.id))) { rep(3); return close(x, 'সব বুথ ক্যাশ চাপের জন্য প্রস্তুত।', 'All booths are ready for the rush.', true); }
+            saveGameState(); renderAll();
+        }
+    };
+
+    const btn = (call, label, cls) => `<button type="button" onclick="${call}" class="px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer ${cls || 'bg-cyan-600 text-white'}">${label}</button>`;
+    function card(x) {
+        const a = booth(x), left = workLeft(x.due);
+        const who = x.customerNameBn ? `<div><b>${escapeHtml(t(x.customerNameBn, x.customerNameEn))}</b> • ${formatMoney(x.amount)}</div>` : '';
+        let body = '';
+        if (x.type === 'cash') body = !x.seen ? btn(`v29Act('${x.id}','check')`, '🔎 ' + t('ATM লগ ও ক্যাশ মিলান', 'Match ATM log and cash'))
+            : `<div class="text-amber-200">${x.failed ? t(`লগ: ডিসপেন্স ব্যর্থ। বুথে হিসাবের চেয়ে ${formatMoney(x.amount)} বেশি আছে।`, `Log: dispense failed. The booth holds ${formatMoney(x.amount)} extra.`) : t('লগ: টাকা বের হয়েছে ও গ্রাহক নিয়েছেন। ক্যাশ হিসাব মিলে গেছে।', 'Log: cash dispensed and taken. The count balances.')}</div><div class="flex flex-wrap gap-2">${btn(`v29Act('${x.id}','refund')`, t('টাকা ফেরত দিন', 'Refund'), 'bg-emerald-500 text-slate-950')}${btn(`v29Act('${x.id}','reject')`, t('অভিযোগ বাতিল', 'Reject claim'), 'bg-rose-600 text-white')}</div>`;
+        if (x.type === 'cctv') body = !x.seen ? btn(`v29Act('${x.id}','check')`, '▶ ' + t('CCTV ফুটেজ দেখুন', 'Watch CCTV footage'))
+            : `<div class="text-amber-200">🎞 ${t(FOOTAGE[x.truth][x.clue][0], FOOTAGE[x.truth][x.clue][1])}</div><div class="flex flex-wrap gap-2">${btn(`v29Act('${x.id}','fraud')`, t('পুলিশে অভিযোগ ও টাকা ফেরত', 'Police report and refund'))}${btn(`v29Act('${x.id}','skimmer')`, t('স্কিমার সরান, কার্ড ব্লক ও ফেরত', 'Remove skimmer, block cards, refund'))}${btn(`v29Act('${x.id}','self')`, t('দাবি বাতিল', 'Reject claim'), 'bg-rose-600 text-white')}</div>`;
+        if (x.type === 'outage') body = `<div class="text-amber-200">${t(CAUSE[x.cause][0], CAUSE[x.cause][1])}</div><div class="flex flex-wrap gap-2">${Object.keys(FIX).map((k) => btn(`v29Act('${x.id}','fix','${k}')`, `${t(FIX[k][0], FIX[k][1])} (${formatMoney(FIX[k][2])})`)).join('')}</div>`;
+        if (x.type === 'rush') body = `<div class="text-amber-200">${t(x.occBn, x.occEn)} — ${t('প্রতিটি বুথ ভরে দিন', 'fill every booth')} (${x.filled.length}/${state.atms.length})</div><div class="flex flex-wrap gap-2">${state.atms.filter((m) => !x.filled.includes(m.id)).map((m) => btn(`v29Act('${x.id}','load','${m.id}')`, `${escapeHtml(t(m.nameBn, m.nameEn))} (+${formatMoney(Math.max(0, m.maxCash - m.cash))})`)).join('')}</div>`;
+        return `<div class="glass-card rounded-xl p-3 text-xs space-y-2"><div class="flex justify-between gap-2 flex-wrap"><b class="text-cyan-200">${t(TITLE[x.type][0], TITLE[x.type][1])}${x.type === 'rush' ? '' : ' — ' + escapeHtml(t(a.nameBn, a.nameEn))}</b>
+            <span class="${x.late ? 'text-rose-300' : 'text-amber-300'}">${x.late ? t('⚠️ সময় পেরিয়েছে', '⚠️ Overdue') : `${t('শেষ দিন', 'Due day')} ${x.due} • ${left ? t(`বাকি ${left} কার্যদিবস`, `${left} working day(s) left`) : t('আজই শেষ', 'due today')}`}</span></div>${who}${body}</div>`;
+    }
+    function panel() {
+        const open = openList(), done = desk().list.filter((x) => x.status !== 'open').slice(0, 5);
+        return `<div class="glass-panel rounded-2xl p-4 mb-3 space-y-2"><h3 class="font-bold text-amber-300">🏧 ${t('ATM সার্ভিস ডেস্ক', 'ATM Service Desk')} (${open.length})</h3><p class="text-xs text-slate-400">${t('সব কাজ নিজে করতে হবে, AP লাগে না। সময়সীমা: টাকা কাটার অভিযোগ ৫, CCTV ৩, ক্যাশ চাপ ২, অচল বুথ ১ কার্যদিবস।', 'All manual, no AP. Deadlines: debit complaint 5, CCTV 3, cash rush 2, booth down 1 working day(s).')}</p>
+            ${open.map(card).join('') || `<div class="text-xs text-emerald-300">${t('কোনো কাজ বাকি নেই।', 'Nothing pending.')}</div>`}
+            ${done.length ? `<div class="text-[11px] text-slate-400">${done.map((x) => `<div>${x.status === 'missed' ? '⛔' : '✔'} ${t(TITLE[x.type][0], TITLE[x.type][1])} — ${x.status === 'missed' ? t('সময় পেরিয়ে গেছে', 'missed') : escapeHtml(t(x.resBn, x.resEn))}</div>`).join('')}</div>` : ''}</div>`;
+    }
+    const _ra = renderAtmTab; renderAtmTab = function () { return panel() + _ra(); };
+    const _nd = advanceNextDay; advanceNextDay = function () { const d = state.day; _nd(); try { check(d); } catch (e) { console.warn('v29 day', e); } };
+    const _oh = advanceOneHour; advanceOneHour = function () { const d = state.day; _oh(); try { check(d); window.v29Norm(); } catch (e) { console.warn('v29 hour', e); } };
+    // run the daily part once per game day, whichever way the day changed
+    function check() { if (!state.v8 || state.v29Day === state.day) return; state.v29Day = state.day; daily(); window.v29Norm(); saveGameState(); renderAll(); }
+    state.v29Day = state.day; window.v29Norm(); renderAll();
+})();
+</script>
+<script>
+/* ===== v30: SmartCard desk (issue, monthly bill, disputes, lost card) + unique characters; manual, no AP, working-day deadlines ===== */
+(function () {
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pk = (a) => a[rnd(0, a.length - 1)];
+    const rep = (n) => { state.reputation = Math.max(0, Math.min(100, state.reputation + n)); };
+    const CYCLE = 15;
+    const TIER = { classic: { n: 'Classic', limit: 50000, income: 20000, score: 600, fee: 1000 }, gold: { n: 'Gold', limit: 150000, income: 60000, score: 680, fee: 3000 }, platinum: { n: 'Platinum', limit: 500000, income: 150000, score: 750, fee: 8000 } };
+    // [name bn, name en, job bn, job en, monthly income from, to, quote bn, quote en]
+    const CAST = [
+        ['👨 গফুর মাঝি', '👨 Gofur Majhi', 'ট্রলার মালিক', 'Trawler owner', 45000, 90000, 'ইলিশের মৌসুমে টাকা আসে, বাকি সময় টানাটানি।', 'Money comes in hilsa season; the rest is tight.'],
+        ['👩 পাপিয়া দর্জি', '👩 Papiya Dorji', 'দর্জি দোকানের মালিক', 'Tailor shop owner', 25000, 55000, 'ঈদের আগে কাপড় কিনতে কার্ড দরকার।', 'I need a card to buy cloth before Eid.'],
+        ['👨 টিটু ম্যাজিশিয়ান', '👨 Titu Magician', 'জাদুশিল্পী', 'Stage magician', 15000, 40000, 'টাকা গায়েব করতে পারি, ফিরিয়ে আনতে কার্ড লাগে!', 'I can make money vanish; I need a card to bring it back!'],
+        ['👩 ড. শর্বরী সেন', '👩 Dr. Sharbari Sen', 'হৃদরোগ বিশেষজ্ঞ', 'Cardiologist', 180000, 350000, 'সময় কম, তাড়াতাড়ি করবেন।', 'I am short of time, please be quick.'],
+        ['👨 বাবলু ফুচকাওয়ালা', '👨 Bablu Fuchkawala', 'ফুচকা বিক্রেতা', 'Fuchka vendor', 18000, 32000, 'আমার দোকানে এখন কিউআর কোডও আছে!', 'My cart even has a QR code now!'],
+        ['👩 রূপন্তী গেমার', '👩 Rupanti Gamer', 'গেম স্ট্রিমার', 'Game streamer', 30000, 160000, 'বিদেশি সাইটে পেমেন্ট করতে পারি না।', 'I cannot pay on foreign sites.'],
+        ['👨 ক্যাপ্টেন রফিক উজ্জামান', '👨 Captain Rafiq Uzzaman', 'অবসরপ্রাপ্ত নাবিক', 'Retired sea captain', 70000, 120000, 'সাত সমুদ্র ঘুরেছি, কার্ডের ফর্ম বুঝি না।', 'I sailed seven seas but cannot follow a card form.'],
+        ['👩 ময়না বেগম', '👩 Moyna Begum', 'হাঁস খামারি', 'Duck farmer', 22000, 48000, 'খাবার বাকিতে কিনতে আর চাই না।', 'I do not want to buy feed on credit any more.'],
+        ['👨 জিকো ড্রোনম্যান', '👨 Ziko Droneman', 'ড্রোন ফটোগ্রাফার', 'Drone photographer', 40000, 110000, 'নতুন ড্রোন কিস্তিতে নেব।', 'I want a new drone on instalments.'],
+        ['👩 অ্যাডভোকেট নীলাঞ্জনা', '👩 Advocate Nilanjana', 'আইনজীবী', 'Lawyer', 90000, 220000, 'শর্তের প্রতিটা লাইন আমি পড়ি।', 'I read every line of the terms.'],
+        ['👨 হারুন ঘটক', '👨 Harun Ghotok', 'ঘটক', 'Matchmaker', 20000, 70000, 'বিয়ের মৌসুমে আয় ভালো, কাগজ একটু কম।', 'Wedding season pays well; paperwork is thin.'],
+        ['👩 ঝুমুর বাউল', '👩 Jhumur Baul', 'লোকসংগীত শিল্পী', 'Folk singer', 20000, 65000, 'বিদেশে গানের দাওয়াত পেয়েছি।', 'I am invited to sing abroad.'],
+        ['👨 প্রকৌশলী সায়ক দত্ত', '👨 Engineer Sayok Dutta', 'রোবটিক্স প্রকৌশলী', 'Robotics engineer', 110000, 260000, 'অ্যাপে সব হলে ভালো হতো।', 'I wish everything was in the app.'],
+        ['👩 শেফ তানহা', '👩 Chef Tanha', 'ক্লাউড কিচেন মালিক', 'Cloud kitchen owner', 55000, 170000, 'রান্নাঘরের যন্ত্র কিনব।', 'I will buy kitchen equipment.'],
+        ['👨 মন্টু ইলেকট্রিশিয়ান', '👨 Montu Electrician', 'ইলেকট্রিশিয়ান', 'Electrician', 20000, 42000, 'বুথের লাইনটাও আমি ঠিক করতে পারি।', 'I could even fix your booth wiring.'],
+        ['👩 পর্বতারোহী ইশরাত', '👩 Mountaineer Ishrat', 'ভ্রমণ লেখক', 'Travel writer', 35000, 100000, 'পাহাড়ে নেটওয়ার্ক থাকে না।', 'There is no network in the mountains.']
+    ];
+    function S() { return state.v8.sc || (state.v8.sc = { list: [], cards: [], seq: 0, deck: [] }); }
+    const person = () => { const s = S(); if (!s.deck.length) s.deck = CAST.map((_, i) => i).sort(() => Math.random() - 0.5); return CAST[s.deck.pop()]; };
+    const dueIn = (n) => { let d = state.day, left = n; while (left > 0) { d++; if (!isWeekendHoliday(d)) left--; } return d; };
+    const workLeft = (due) => { let n = 0; for (let d = state.day + 1; d <= due; d++) if (!isWeekendHoliday(d)) n++; return n; };
+    const openList = (type) => S().list.filter((x) => x.status === 'open' && (!type || x.type === type));
+    const active = () => S().cards.filter((c) => c.status === 'active');
+    const LIMIT = { apply: 4, bill: 6, dispute: 3, lost: 2 }, DAYS = { apply: 3, bill: 5, dispute: 7, lost: 1 };
+    const TITLE = { apply: ['💳 কার্ডের আবেদন', '💳 Card application'], bill: ['🧾 বিল খেলাপি', '🧾 Bill default'], dispute: ['❓ "আমি কেনাকাটা করিনি"', '❓ "I did not buy this"'], lost: ['🆘 কার্ড হারানো', '🆘 Lost card'] };
+    const last4 = () => String(rnd(1000, 9999));
+
+    function add(type, data) {
+        if (openList(type).length >= LIMIT[type]) return null;
+        const s = S(), x = Object.assign({ id: 'SC-' + (++s.seq), type, day: state.day, due: dueIn(DAYS[type]), status: 'open', late: false, seen: false }, data);
+        s.list.unshift(x);
+        const done = s.list.filter((o) => o.status !== 'open');
+        if (done.length > 15) s.list = s.list.filter((o) => o.status === 'open').concat(done.slice(0, 15));
+        pushMessage('SmartCard ডেস্ক', 'SmartCard Desk', `${TITLE[type][0]}: ${x.bn}। শেষ দিন ${x.due}।`, `${TITLE[type][1]}: ${x.en}. Due day ${x.due}.`);
+        showToast(`💳 ${t(TITLE[type][0], TITLE[type][1])} (${t('অ্যাকাউন্ট ট্যাব', 'Accounts tab')})`, 'info');
+        return x;
+    }
+    function create(type) {
+        if (type === 'apply') {
+            const c = person();
+            if (openList().some((o) => o.en === c[1]) || active().some((o) => o.en === c[1])) return null;
+            const income = Math.round(rnd(c[4], c[5]) / 1000) * 1000, score = rnd(560, 820), fake = Math.random() < 0.2;
+            const proof = fake ? pk([
+                [`আয়ের সনদে লেখা ${formatMoney(income)}, কিন্তু ব্যাংক স্টেটমেন্টে মাসে জমা মাত্র ${formatMoney(Math.round(income / 5))}।`, `Income letter says ${formatMoney(income)}, but the statement shows only ${formatMoney(Math.round(income / 5))} a month.`],
+                ['আয়ের সনদের তারিখ আগামী বছরের এবং সিল অস্পষ্ট।', 'The income letter is dated next year and the seal is smudged.'],
+                ['আবেদনকারীর NID-র নাম আর আয়ের সনদের নাম মিলছে না।', 'The name on the NID and on the income letter do not match.']
+            ]) : [`ব্যাংক স্টেটমেন্টে মাসে গড় জমা ${formatMoney(income)}; সনদ ও NID মিলেছে।`, `Statement shows about ${formatMoney(income)} a month; letter and NID match.`];
+            return add('apply', { bn: c[0], en: c[1], c: CAST.indexOf(c), income, score, fake, pBn: proof[0], pEn: proof[1] });
+        }
+        const card = pk(active().filter((c) => !openList().some((o) => o.cardId === c.id)));
+        if (!card) return null;
+        const base = { bn: card.bn, en: card.en, cardId: card.id };
+        if (type === 'bill') return add('bill', Object.assign(base, { amount: card.due, missed: card.missed }));
+        if (type === 'dispute') {
+            const fraud = Math.random() < 0.55, amount = Math.min(card.limit, rnd(3, 60) * 1000);
+            const ev = fraud ? pk([
+                ['দুবাইয়ের দোকানে কার্ড সোয়াইপ হয়েছে, অথচ একই সময়ে গ্রাহক যশোরের শাখায় ছিলেন।', 'Swiped at a Dubai shop while the customer was in our Jashore branch.'],
+                ['১০ মিনিটে ঢাকা ও সিঙ্গাপুর থেকে লেনদেন; কোনো OTP যায়নি।', 'Dhaka and Singapore within 10 minutes; no OTP was sent.'],
+                ['অচেনা ডিভাইস থেকে ভুয়া অনলাইন দোকানে পেমেন্ট; ডেলিভারি ঠিকানা গ্রাহকের নয়।', 'Paid to a fake web shop from an unknown device; delivery address is not the customer’s.']
+            ]) : pk([
+                ['গ্রাহকের নিজের ফোনের OTP দিয়ে অনুমোদন; পণ্য তার বাসায় পৌঁছেছে ও তিনি সই করেছেন।', 'Approved with OTP on the customer’s phone; goods delivered home and signed for.'],
+                ['দোকানের রসিদে গ্রাহকের সই, CCTV-তেও তিনি কার্ড দিচ্ছেন।', 'Shop receipt has the customer’s signature and CCTV shows them paying.'],
+                ['প্রতি মাসের একই সাবস্ক্রিপশন, গ্রাহক নিজেই চালু করেছিলেন ও ব্যবহার করছেন।', 'A monthly subscription the customer started and still uses.']
+            ]);
+            return add('dispute', Object.assign(base, { amount, fraud, eBn: ev[0], eEn: ev[1] }));
+        }
+        if (type === 'lost') {
+            const real = Math.random() < 0.7, wrong = () => { let w = last4(); while (w === card.nid) w = last4(); return w; };
+            return add('lost', Object.assign(base, { real, said: real ? card.nid : wrong(), phone: real ? true : false }));
+        }
+    }
+    window.v30Create = create;
+
+    function bills() {
+        active().forEach((c) => {
+            if (state.day < c.next) return;
+            c.next += CYCLE;
+            const amount = Math.round(c.limit * rnd(5, 45) / 100 / 500) * 500, r = Math.random();
+            if (openList().some((o) => o.cardId === c.id && o.type === 'bill')) return;
+            if (r < 0.55) { addLedgerEntry(state, 'SmartCard Bill Paid', Math.round(amount * 0.02), 'in', `${c.bn} কার্ড বিল পরিশোধ (মার্চেন্ট কমিশন)`, `${c.en} card bill paid (merchant commission)`); c.missed = 0; c.due = 0; }
+            else if (r < 0.75) { addLedgerEntry(state, 'SmartCard Interest', Math.round(amount * 0.025), 'in', `${c.bn} ন্যূনতম পেমেন্ট — বকেয়ার সুদ`, `${c.en} minimum payment — interest on balance`); c.missed = 0; c.due = 0; }
+            else { c.missed += 1; c.due += amount; add('bill', { bn: c.bn, en: c.en, cardId: c.id, amount: c.due, missed: c.missed }); }
+        });
+    }
+    function daily() {
+        if (!state.v8) return;
+        const s = S();
+        openList().forEach((x) => {
+            if (x.late || state.day <= x.due) return;
+            x.late = true;
+            const why = { apply: ['কার্ডের আবেদন সময়মতো নিষ্পত্তি হয়নি', 'Card application not decided in time', 5000], bill: ['কার্ড বিল খেলাপিতে সময়মতো ব্যবস্থা হয়নি', 'No timely action on card default', 15000], dispute: ['কার্ড লেনদেনের অভিযোগ সময়মতো নিষ্পত্তি হয়নি', 'Card dispute not settled in time', 20000], lost: ['হারানো কার্ড সময়মতো ব্লক করা হয়নি', 'Lost card not blocked in time', 20000] }[x.type];
+            recordInspectionMistake(why[0], why[1], why[2]); rep(-3);
+            if (x.type === 'apply') x.status = 'missed';
+            if (x.type === 'lost' && x.real) addLedgerEntry(state, 'Lost Card Fraud Loss', 25000, 'out', `${x.bn} এর হারানো কার্ডে প্রতারণা`, `Fraud on ${x.en} lost card`);
+        });
+        bills();
+        if (Math.random() < 0.45) create('apply');
+        if (active().length && Math.random() < 0.15) create('dispute');
+        if (active().length && Math.random() < 0.1) create('lost');
+    }
+
+    const cardOf = (x) => S().cards.find((c) => c.id === x.cardId);
+    const mirror = (c, status) => { const m = (state.creditCards || []).find((o) => o.id === c.id); if (m) m.status = status; };
+    const block = (c) => { c.status = 'blocked'; mirror(c, 'blocked'); };
+    const close = (x, good, bn, en) => { x.status = 'done'; x.resBn = bn; x.resEn = en; showToast(t(bn, en), good ? 'success' : 'error'); saveGameState(); renderAll(); };
+    const wrongCall = (bn, en, fine) => { recordInspectionMistake(bn, en, fine); rep(-4); };
+    const eligible = (x, k) => !x.fake && x.income >= TIER[k].income && x.score >= TIER[k].score;
+
+    window.v30Act = function (id, act) {
+        const x = S().list.find((o) => o.id === id && o.status === 'open'); if (!x) return;
+        if (act === 'check') { x.seen = true; saveGameState(); return renderAll(); }
+        const c = cardOf(x);
+        if (x.type === 'apply') {
+            if (act === 'reject') {
+                if (eligible(x, 'classic')) { rep(-3); return close(x, false, 'যোগ্য গ্রাহককে ফিরিয়ে দিলেন — রেপুটেশন কমল।', 'You turned away an eligible customer — reputation fell.'); }
+                rep(1); return close(x, true, 'সঠিক সিদ্ধান্ত: আবেদন বাতিল।', 'Correct: application rejected.');
+            }
+            const T = TIER[act]; if (!T) return;
+            const nid = last4(), card = { id: 'SMC-' + x.id.slice(3), bn: x.bn, en: x.en, tier: T.n, limit: T.limit, nid, next: state.day + CYCLE, due: 0, missed: 0, status: 'active' };
+            S().cards.unshift(card);
+            addLedgerEntry(state, 'SmartCard Issue Fee', T.fee, 'in', `${x.bn} ${T.n} কার্ড ইস্যু`, `${x.en} ${T.n} card issued`);
+            if (!eligible(x, act)) { wrongCall(x.fake ? 'ভুয়া কাগজে কার্ড ইস্যু' : 'যোগ্যতার চেয়ে বড় লিমিটের কার্ড ইস্যু', x.fake ? 'Card issued on forged documents' : 'Card limit above eligibility', 20000); if (x.fake) { addLedgerEntry(state, 'Card Fraud Loss', Math.round(T.limit * 0.6), 'out', `${x.bn} কার্ড নিয়ে উধাও`, `${x.en} vanished with the card`); block(card); } return close(x, false, 'ভুল অনুমোদন!', 'Wrong approval!'); }
+            rep(2); return close(x, true, `${T.n} কার্ড ইস্যু হয়েছে।`, `${T.n} card issued.`);
+        }
+        if (!c) return close(x, false, 'কার্ডটি আর নেই।', 'The card no longer exists.');
+        if (x.type === 'bill') {
+            const right = x.missed >= 3 ? 'legal' : x.missed === 2 ? 'block' : 'remind';
+            if (act !== right) { wrongCall('বকেয়ার পর্যায় অনুযায়ী ব্যবস্থা নেওয়া হয়নি', 'Action did not match the stage of default', 10000); return close(x, false, 'ভুল পদক্ষেপ!', 'Wrong step!'); }
+            if (right === 'remind') { addLedgerEntry(state, 'SmartCard Late Fee', 500 + Math.round(c.due * 1.03), 'in', `${c.bn} লেট ফি ও বকেয়া আদায়`, `${c.en} late fee and arrears collected`); c.due = 0; }
+            if (right === 'block') block(c);
+            if (right === 'legal') { block(c); if (window.v24Case) window.v24Case('card_default', `${c.bn} SmartCard খেলাপি মামলা`, `${c.en} SmartCard default case`, c.due); c.due = 0; }
+            rep(1); return close(x, true, 'বকেয়ায় সঠিক ব্যবস্থা নেওয়া হয়েছে।', 'Correct action on the default.');
+        }
+        if (x.type === 'dispute') {
+            if (!x.seen) return;
+            const refund = act === 'refund', right = refund === x.fraud;
+            if (refund) addLedgerEntry(state, 'SmartCard Chargeback', x.fraud ? Math.round(x.amount * 0.1) : x.amount, 'out', `${c.bn} কে কার্ড অভিযোগের টাকা ফেরত`, `Card dispute refund to ${c.en}`);
+            if (!right) wrongCall('লেনদেনের প্রমাণের উল্টো সিদ্ধান্ত', 'Decision against the transaction evidence', 15000); else rep(2);
+            return close(x, right, right ? 'অভিযোগ সঠিকভাবে নিষ্পত্তি হয়েছে।' : 'ভুল সিদ্ধান্ত!', right ? 'Dispute settled correctly.' : 'Wrong decision!');
+        }
+        if (x.type === 'lost') {
+            if (!x.seen) return;
+            const right = (act === 'reissue') === x.real;
+            if (act === 'reissue') { c.nid = last4(); addLedgerEntry(state, 'Card Reissue Fee', 500, 'in', `${c.bn} নতুন কার্ড`, `${c.en} card reissued`); }
+            if (!right) { wrongCall(x.real ? 'আসল গ্রাহকের হারানো কার্ড ব্লক করা হয়নি' : 'প্রতারকের হাতে নতুন কার্ড দেওয়া হয়েছে', x.real ? 'Real owner’s lost card was not blocked' : 'New card handed to an impostor', 20000); addLedgerEntry(state, 'Card Fraud Loss', 25000, 'out', `${c.bn} কার্ডে প্রতারণা`, `Fraud on ${c.en} card`); } else rep(2);
+            return close(x, right, right ? 'সঠিক ব্যবস্থা নেওয়া হয়েছে।' : 'ভুল ব্যবস্থা!', right ? 'Handled correctly.' : 'Wrong action!');
+        }
+    };
+
+    const btn = (id, act, label, cls) => `<button type="button" onclick="v30Act('${id}','${act}')" class="px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer ${cls || 'bg-cyan-600 text-white'}">${label}</button>`;
+    const RED = 'bg-rose-600 text-white', GREEN = 'bg-emerald-500 text-slate-950';
+    function view(x) {
+        const c = cardOf(x), left = workLeft(x.due);
+        let body = '';
+        if (x.type === 'apply') {
+            const p = CAST[x.c];
+            body = `<div class="text-slate-400">${t(p[2], p[3])} • “${t(p[6], p[7])}”</div><div>${t('ঘোষিত মাসিক আয়', 'Declared monthly income')}: <b>${formatMoney(x.income)}</b> • ${t('ক্রেডিট স্কোর', 'Credit score')}: <b>${x.score}</b></div><div class="text-amber-200">📄 ${t(x.pBn, x.pEn)}</div>
+                <div class="flex flex-wrap gap-2">${Object.keys(TIER).map((k) => btn(x.id, k, `${TIER[k].n} (${formatMoney(TIER[k].limit)})`)).join('')}${btn(x.id, 'reject', t('বাতিল', 'Reject'), RED)}</div>`;
+        }
+        if (x.type === 'bill') body = `<div>${t('বকেয়া', 'Due')}: <b class="text-rose-300">${formatMoney(x.amount)}</b> • ${t('টানা মিস', 'Missed in a row')}: <b>${x.missed}</b></div><div class="flex flex-wrap gap-2">${btn(x.id, 'remind', t('কল ও লেট ফি', 'Call + late fee'))}${btn(x.id, 'block', t('কার্ড ব্লক', 'Block card'), 'bg-amber-400 text-slate-950')}${btn(x.id, 'legal', t('আইনি পদক্ষেপ', 'Legal action'), RED)}</div>`;
+        if (x.type === 'dispute') body = !x.seen ? `<div>${formatMoney(x.amount)}</div>${btn(x.id, 'check', '🔎 ' + t('লেনদেনের প্রমাণ দেখুন', 'View evidence'))}` : `<div class="text-amber-200">${formatMoney(x.amount)} — ${t(x.eBn, x.eEn)}</div><div class="flex flex-wrap gap-2">${btn(x.id, 'refund', t('টাকা ফেরত (চার্জব্যাক)', 'Chargeback'), GREEN)}${btn(x.id, 'reject', t('অভিযোগ বাতিল', 'Reject claim'), RED)}</div>`;
+        if (x.type === 'lost') body = !x.seen ? `<div>📞 ${t('"আমার কার্ড হারিয়ে গেছে, নতুন কার্ড দিন।"', '"I lost my card, send me a new one."')}</div>${btn(x.id, 'check', '🪪 ' + t('পরিচয় যাচাই করুন', 'Verify identity'))}` : `<div class="text-amber-200">${t('রেকর্ডে NID-র শেষ ৪ সংখ্যা', 'NID last 4 on record')}: <b>${c ? c.nid : '—'}</b> • ${t('কলার বললেন', 'Caller said')}: <b>${x.said}</b><br>${x.phone ? t('কল এসেছে নিবন্ধিত নম্বর থেকে।', 'Call is from the registered number.') : t('কল এসেছে অচেনা নম্বর থেকে।', 'Call is from an unknown number.')}</div><div class="flex flex-wrap gap-2">${btn(x.id, 'reissue', t('ব্লক ও নতুন কার্ড', 'Block and reissue'), GREEN)}${btn(x.id, 'refuse', t('অনুরোধ ফিরিয়ে দিন', 'Refuse request'), RED)}</div>`;
+        return `<div class="glass-card rounded-xl p-3 text-xs space-y-2"><div class="flex justify-between gap-2 flex-wrap"><b class="text-cyan-200">${t(TITLE[x.type][0], TITLE[x.type][1])} — ${escapeHtml(t(x.bn, x.en))}</b><span class="${x.late ? 'text-rose-300' : 'text-amber-300'}">${x.late ? t('⚠️ সময় পেরিয়েছে', '⚠️ Overdue') : `${t('শেষ দিন', 'Due day')} ${x.due} • ${left ? t(`বাকি ${left} কার্যদিবস`, `${left} working day(s) left`) : t('আজই শেষ', 'due today')}`}</span></div>${body}</div>`;
+    }
+    function panel() {
+        const open = openList(), cards = S().cards;
+        return `<div class="max-w-7xl mx-auto mb-3 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-violet-300">💳 SmartCard ${t('ডেস্ক', 'Desk')} (${open.length})</h3>
+            <p class="text-[11px] text-slate-400">${Object.values(TIER).map((T) => `${T.n}: ${t('আয়', 'income')} ≥ ${formatMoney(T.income)}, ${t('স্কোর', 'score')} ≥ ${T.score}`).join(' | ')}<br>${t('বকেয়া: ১ম মিস → কল ও লেট ফি, ২য় → ব্লক, ৩য় বা বেশি → আইনি। AP লাগে না।', 'Default: 1st miss → call + fee, 2nd → block, 3rd+ → legal. No AP needed.')}</p>
+            ${open.map(view).join('') || `<div class="text-xs text-emerald-300">${t('কোনো কাজ বাকি নেই।', 'Nothing pending.')}</div>`}
+            <div class="text-xs space-y-1"><b class="text-cyan-300">${t('ইস্যুকৃত কার্ড', 'Issued cards')}: ${cards.length} • ${t('সচল', 'active')}: ${active().length}</b>
+            <div style="max-height:10rem;overflow-y:auto">${cards.slice(0, 40).map((c) => `<div class="flex justify-between gap-2"><span>${escapeHtml(t(c.bn, c.en))} — ${c.tier}</span><span class="${c.status === 'active' ? 'text-emerald-300' : 'text-rose-300'}">${c.status === 'active' ? (c.due ? t('বকেয়া', 'due') + ' ' + formatMoney(c.due) : t('সচল', 'Active')) : t('ব্লক', 'Blocked')}</span></div>`).join('')}</div></div></div>`;
+    }
+    const _ra = renderAccountsTab; renderAccountsTab = function () { return panel() + _ra(); };
+    const _nd = advanceNextDay; advanceNextDay = function () { _nd(); try { check(); } catch (e) { console.warn('v30 day', e); } };
+    const _oh = advanceOneHour; advanceOneHour = function () { _oh(); try { check(); } catch (e) { console.warn('v30 hour', e); } };
+    function check() { if (!state.v8 || state.v30Day === state.day) return; state.v30Day = state.day; daily(); saveGameState(); renderAll(); }
+    CHARACTER_PERSONAS.push({ bn: 'ড্রোন ফটোগ্রাফার', en: 'Drone Photographer' }, { bn: 'হাঁস খামারি', en: 'Duck Farmer' }, { bn: 'গেম স্ট্রিমার', en: 'Game Streamer' }, { bn: 'ক্লাউড কিচেন মালিক', en: 'Cloud Kitchen Owner' }, { bn: 'অবসরপ্রাপ্ত নাবিক', en: 'Retired Sailor' }, { bn: 'লোকসংগীত শিল্পী', en: 'Folk Singer' }, { bn: 'ট্রলার মালিক', en: 'Trawler Owner' }, { bn: 'ভ্রমণ লেখক', en: 'Travel Writer' });
+    // first visit: one applicant is already waiting
+    if (state.v8 && !state.v8.sc) { S(); create('apply'); state.v30Day = state.day; saveGameState(); }
+    renderAll();
+})();
+</script>
+<script>
+/* ===== v31: unusual-activity checks only for MFS app account holders; 3 working days ===== */
+(function () {
+    const acc = (u) => state.accounts.find((a) => a.id === u.accId) || state.accounts.find((a) => a.customerNameEn === u.en);
+    window.v31Holders = () => Object.values((state.v8 && state.v8.mfsUsers) || {}).map((u) => { const a = acc(u); return a && a.status === 'active' ? { bn: u.bn, en: u.en, accId: a.id } : null; }).filter(Boolean);
+    window.v31User = () => { const h = window.v31Holders(); return h.length ? pickRandom(h) : null; };
+    window.v31Add = (from, n) => { let d = from, left = n; while (left > 0) { d++; if (!isWeekendHoliday(d)) left--; } return d; };
+    // tidy an older save once: drop alerts / probes that belong to people without an MFS account
+    function tidy() {
+        const v = state.v8; if (!v || v.v31) return; v.v31 = 1;
+        const has = (x) => !!(v.mfsUsers && v.mfsUsers[x.customerNameEn]);
+        if (v.mfsInsp) v.mfsInsp = v.mfsInsp.filter((x) => x.status !== 'open' || has(x));
+        if (v.probes) v.probes = v.probes.filter((p) => {
+            if (p.status !== 'investigating' && p.status !== 'ready') return true;
+            if (has(p)) { p.dueDay = Math.min(p.dueDay, window.v31Add(p.openedDay, 3)); return true; }
+            const a = state.accounts.find((o) => o.id === p.accId); if (a && a.status === 'frozen_mfs') a.status = 'active';
+            return false;
+        });
+        saveGameState();
+    }
+    tidy(); renderAll();
 })();
 </script>
 </body>
