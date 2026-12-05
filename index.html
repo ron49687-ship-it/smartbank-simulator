@@ -4855,18 +4855,23 @@
     const G = new Map();
     MALE.split(' ').forEach((n) => G.set(n.normalize(), '👨')); FEMALE.split(' ').forEach((n) => G.set(n.normalize(), '👩'));
     // a first name counts only when a surname (or a bracket/dash) follows it
-    const RE = new RegExp('(^|[^\\u0980-\\u09FFA-Za-z])(' + [...G.keys()].sort((a, b) => b.length - a.length).join('|') + ')(?= [\\u0980-\\u09FFA-Z])', 'g');
+    // one pass over the words with a Map lookup; only newly added content is scanned
+    const RE = /(^|[^\u0980-\u09FFA-Za-z])([\u0980-\u09FFA-Za-z]+)(?= [\u0980-\u09FFA-Z])/g;
+    function decorateText(n) {
+        const el = n.parentElement; if (!el || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) return;
+        const v = n.nodeValue; if (v.indexOf(' ') < 0 || /👨|👩/.test(v)) return;
+        const src = v.normalize();
+        const out = src.replace(RE, (m, pre, name) => { const icon = G.get(name); return icon ? pre + icon + ' ' + name : m; });
+        if (out !== src) n.nodeValue = out;
+    }
     function decorate(root) {
+        if (root.nodeType === 3) return decorateText(root);
+        if (root.nodeType !== 1 || !root.isConnected || /^(SCRIPT|STYLE|CANVAS)$/.test(root.tagName)) return;
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
         while (w.nextNode()) nodes.push(w.currentNode);
-        nodes.forEach((n) => {
-            const el = n.parentElement; if (!el || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) return;
-            const v = n.nodeValue; if (/👨|👩/.test(v)) return;
-            const out = v.normalize().replace(RE, (m, pre, name) => pre + G.get(name) + ' ' + name);
-            if (out !== v.normalize()) n.nodeValue = out;
-        });
+        nodes.forEach(decorateText);
     }
-    const mo = new MutationObserver(() => { mo.disconnect(); try { decorate(document.body); } finally { watch(); } });
+    const mo = new MutationObserver((list) => { mo.disconnect(); try { list.forEach((m) => m.addedNodes.forEach(decorate)); } finally { watch(); } });
     function watch() { mo.observe(document.body, { childList: true, subtree: true }); }
     decorate(document.body); watch();
 
@@ -5109,6 +5114,37 @@
     }
     draw();
     let lang = state.lang; setInterval(() => { if (state.lang !== lang) { lang = state.lang; draw(); } }, 1000);
+})();
+</script>
+<script>
+/* ===== v28: smoother play (lighter work per update, better touch feel); game rules unchanged ===== */
+(function () {
+    const st = document.createElement('style');
+    st.textContent = 'button,label,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active,label:active{transform:scale(.96);filter:brightness(1.2)}#toastBox>*:nth-last-child(n+4){display:none}';
+    document.head.appendChild(st);
+
+    // reuse one number formatter instead of building one for every amount
+    const nf = new Intl.NumberFormat('en-IN');
+    formatMoney = function (num) { return (isBn() ? '৳' : 'BDT ') + nf.format(Math.round(Number(num) || 0)); };
+
+    // finished counter applications are never shown again: keep only the latest 40 so saves stay small
+    const DONE = ['completed', 'rejected', 'flagged', 'paid', 'suggested_hold'];
+    function prune() {
+        const list = state.counterRequests || [], done = list.filter((r) => DONE.includes(r.status));
+        if (done.length <= 40) return;
+        const drop = new Set(done.slice(0, done.length - 40));
+        state.counterRequests = list.filter((r) => !drop.has(r));
+    }
+    const _nd = advanceNextDay; advanceNextDay = function () { _nd(); try { prune(); } catch (e) { console.warn('v28', e); } };
+
+    // after changing tab, start at the top of that tab instead of somewhere in the middle
+    const _sw = switchTab;
+    switchTab = function (tab) {
+        const changed = tab !== currentTab; _sw(tab);
+        if (!changed) return;
+        requestAnimationFrame(() => requestAnimationFrame(() => { const w = document.getElementById('workspaceContainer'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); }));
+    };
+    prune();
 })();
 </script>
 </body>
