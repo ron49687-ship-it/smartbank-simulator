@@ -5044,5 +5044,72 @@
     store(); renderAll();
 })();
 </script>
+<script>
+/* ===== v27: save backup / restore (works inside the APK: copy-paste code or file) ===== */
+(function () {
+    const TAG = 'SMARTBANK1:';
+    const main = document.getElementById('workspaceContainer');
+    const sec = document.createElement('section'); sec.className = 'max-w-7xl mx-auto px-2 my-4'; sec.id = 'backupBox';
+    main.parentNode.insertBefore(sec, main.nextSibling);
+    const B = 'px-3 py-2 rounded-lg font-bold text-xs cursor-pointer';
+    let open = false;
+    const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+    const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+    async function encode() {
+        const raw = new TextEncoder().encode(JSON.stringify(state));
+        if (window.CompressionStream) {
+            // some phone WebViews fail or hang here: fall back to the uncompressed code
+            try { return TAG + 'Z:' + b64(await Promise.race([pipe(raw, new CompressionStream('gzip')), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))])); } catch (e) { console.warn('backup gzip', e); }
+        }
+        return TAG + 'P:' + b64(raw);
+    }
+    async function decode(code) {
+        const c = String(code).replace(/\s+/g, '');
+        if (!c.startsWith(TAG)) throw new Error('tag');
+        const kind = c.slice(TAG.length, TAG.length + 2); let bytes = unb64(c.slice(TAG.length + 2));
+        if (kind === 'Z:') bytes = await pipe(bytes, new DecompressionStream('gzip'));
+        const s = JSON.parse(new TextDecoder().decode(bytes));
+        if (!s || !s.day || !Array.isArray(s.accounts) || !Array.isArray(s.ledger)) throw new Error('shape');
+        return s;
+    }
+    const $ = (id) => document.getElementById(id);
+    async function make() {
+        const box = $('bkOut'); box.style.display = 'block'; box.value = t('কোড তৈরি হচ্ছে...', 'Creating code...');
+        try { const code = await encode(); $('bkOut').value = code; return code; }
+        catch (e) { $('bkOut').value = t('কোড তৈরি করা যায়নি: ', 'Could not create the code: ') + e.message; return null; }
+    }
+    async function copy() {
+        const code = await make(); if (!code) return; let ok = false;
+        try { await Promise.race([navigator.clipboard.writeText(code), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 2000))]); ok = true; } catch (e) { $('bkOut').focus(); $('bkOut').select(); try { ok = document.execCommand('copy'); } catch (x) { } }
+        showToast(ok ? t(`ব্যাকআপ কোড কপি হয়েছে (দিন ${state.day})। নিরাপদ জায়গায় পেস্ট করে রাখুন।`, `Backup code copied (day ${state.day}). Paste it somewhere safe.`) : t('নিজে হাতে বক্সের পুরো লেখা কপি করুন।', 'Copy the whole text in the box by hand.'), ok ? 'success' : 'error');
+    }
+    async function download() {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await encode()], { type: 'text/plain' }));
+        a.download = `smartbank-save-day${state.day}.txt`; document.body.appendChild(a); a.click(); a.remove();
+    }
+    async function restore(code) {
+        let s; try { s = await decode(code); } catch (e) { return showToast(t('কোডটি ভুল বা অসম্পূর্ণ। বর্তমান খেলা বদলায়নি।', 'Invalid or incomplete code. Your current game is unchanged.'), 'error'); }
+        openModal(t('সেভ রিস্টোর', 'Restore save'), `<p>${t(`ব্যাকআপে আছে দিন ${s.day}। বর্তমান খেলা (দিন ${state.day}) মুছে এটা বসবে।`, `Backup is at day ${s.day}. It will replace your current game (day ${state.day}).`)}</p>`, [
+            { label: t('বাতিল', 'Cancel'), cls: 'bg-slate-700 text-white', onClick: () => closeModal() },
+            { label: t('হ্যাঁ, রিস্টোর করুন', 'Yes, restore'), cls: 'bg-rose-500 text-white font-bold', onClick: () => { state = s; localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); location.reload(); } }
+        ]);
+    }
+    function draw() {
+        sec.innerHTML = `<div class="glass-panel rounded-2xl p-3 space-y-2 text-xs"><button type="button" id="bkToggle" class="${B} bg-slate-800 border border-slate-700 text-cyan-200" style="width:100%">💾 ${t('সেভ ব্যাকআপ ও রিস্টোর', 'Save Backup & Restore')} ${open ? '▲' : '▼'}</button>
+            ${open ? `<div class="flex flex-wrap gap-2"><button type="button" id="bkCopy" class="${B} bg-cyan-600 text-white">📋 ${t('ব্যাকআপ কোড কপি', 'Copy backup code')}</button><button type="button" id="bkFile" class="${B} bg-slate-700 text-white">⬇ ${t('ফাইল ডাউনলোড (ব্রাউজার)', 'Download file (browser)')}</button></div>
+            <textarea id="bkOut" readonly rows="3" class="rounded-lg bg-slate-900 border border-slate-700 text-slate-300 p-2" style="width:100%;display:none"></textarea>
+            <textarea id="bkIn" rows="3" placeholder="${t('রিস্টোর করতে এখানে ব্যাকআপ কোড পেস্ট করুন', 'Paste a backup code here to restore')}" class="rounded-lg bg-slate-900 border border-slate-700 text-slate-200 p-2" style="width:100%"></textarea>
+            <div class="flex flex-wrap gap-2 items-center"><button type="button" id="bkRestore" class="${B} bg-amber-400 text-slate-950">♻ ${t('কোড থেকে রিস্টোর', 'Restore from code')}</button><label class="${B} bg-slate-700 text-white">📂 ${t('ফাইল থেকে রিস্টোর', 'Restore from file')}<input type="file" id="bkPick" accept=".txt,text/plain" style="display:none"></label></div>` : ''}</div>`;
+        $('bkToggle').onclick = () => { open = !open; draw(); };
+        if (!open) return;
+        $('bkCopy').onclick = copy; $('bkFile').onclick = download;
+        $('bkRestore').onclick = () => restore($('bkIn').value);
+        $('bkPick').onchange = (e) => { const f = e.target.files[0]; if (f) f.text().then(restore); e.target.value = ''; };
+    }
+    draw();
+    let lang = state.lang; setInterval(() => { if (state.lang !== lang) { lang = state.lang; draw(); } }, 1000);
+})();
+</script>
 </body>
 </html>
