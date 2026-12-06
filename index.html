@@ -3439,7 +3439,7 @@
             const pend = state.mfsRequests.filter((m) => m.status === 'pending'); if (pend.length > 40) pend.slice(0, pend.length - 40).forEach((m) => { m.status = 'expired'; });
         }
         const holder = window.v31User ? window.v31User() : null;
-        if (holder && Math.random() < (night ? 0.2 : 0.1)) {
+        if (holder && v.mfsInsp.filter((x) => x.status === 'open').length < 5 && Math.random() < (night ? 0.1 : 0.05)) {
             const acc = { id: holder.accId }, p = holder, k = pk(KINDS);
             const it = { id: 'MI-' + state.day + '-' + state.hour + rnd(10, 99), customerNameBn: p.bn, customerNameEn: p.en, accountId: acc ? acc.id : null, kBn: k[1], kEn: k[2], amount: rnd(20, 250) * 1000, day: state.day, hour: state.hour, suspicious: Math.random() < (night ? 0.7 : 0.5), status: 'open' };
             v.mfsInsp.unshift(it); if (v.mfsInsp.length > 25) v.mfsInsp.length = 25;
@@ -3494,10 +3494,10 @@
         ensure(); const v = state.v8;
         const acc = accId && state.accounts.find((a) => a.id === accId);
         if (acc && acc.status === 'active') acc.status = 'frozen_mfs';
-        const p = { id: 'PB-' + state.day + '-' + rnd(100, 999), src, customerNameBn: nameBn, customerNameEn: nameEn, accId: acc ? acc.id : null, amount, causeBn, causeEn, guilty, openedDay: state.day, dueDay: window.v31Add(state.day, 3), clues: [], status: 'investigating', lastExtra: 0 };
+        const p = { id: 'PB-' + state.day + '-' + rnd(100, 999), src, customerNameBn: nameBn, customerNameEn: nameEn, accId: acc ? acc.id : null, amount, causeBn, causeEn, guilty, openedDay: state.day, dueDay: state.day + 3, clues: [], status: 'investigating', lastExtra: 0 };
         clue(p); v.probes.unshift(p); if (v.probes.length > 30) { const act = v.probes.filter((x) => x.status === 'investigating' || x.status === 'ready'), dn = v.probes.filter((x) => x.status !== 'investigating' && x.status !== 'ready').slice(0, 12); v.probes = act.concat(dn).sort((x, y) => y.openedDay - x.openedDay); }
         pushMessage('তদন্ত সেল', 'Probe Cell', `${nameBn} এর অ্যাকাউন্ট ফ্রিজ (${causeBn}) — তদন্ত শুরু।`, `${nameEn}'s account frozen (${causeEn}) — investigation started.`);
-        window.v8Pop('pb-' + p.id, '🧊', 'অ্যাকাউন্ট ফ্রিজ — তদন্ত শুরু', 'Account Frozen — Probe Started', `${nameBn}: ${causeBn}। ৩ কার্যদিবস পর সিদ্ধান্ত নিন।`, `${nameEn}: ${causeEn}. Decide after 3 working days.`, [{ bn: 'দেখুন', en: 'Open', fn: () => switchTab('mfs') }], 8000, 'bg-slate-900/95 border-cyan-500/60 text-cyan-100');
+        window.v8Pop('pb-' + p.id, '🧊', 'অ্যাকাউন্ট ফ্রিজ — তদন্ত শুরু', 'Account Frozen — Probe Started', `${nameBn}: ${causeBn}। ৩ দিন পর সিদ্ধান্ত নিন।`, `${nameEn}: ${causeEn}. Decide after 3 days.`, [{ bn: 'দেখুন', en: 'Open', fn: () => switchTab('mfs') }], 8000, 'bg-slate-900/95 border-cyan-500/60 text-cyan-100');
     }
     // ---- hook: MFS inspection freezes start a probe ----
     const _rv = window.v11MfsReview;
@@ -3513,7 +3513,7 @@
         _gdt();
         try {
             ensure(); const v = state.v8;
-            if (Math.random() < 0.04) { const u = window.v31User && window.v31User(), a = u && state.accounts.find((x) => x.id === u.accId); if (a) { const c = pk(CAUSES); open('auto', a.customerNameBn, a.customerNameEn, a.id, Math.round(a.balance) || rnd(30, 200) * 1000, c[0], c[1], Math.random() < c[2]); } }
+            if (v.probes.filter((x) => x.status === 'investigating').length < 4 && Math.random() < 0.02) { const u = window.v31User && window.v31User(), a = u && state.accounts.find((x) => x.id === u.accId); if (a) { const c = pk(CAUSES); open('auto', a.customerNameBn, a.customerNameEn, a.id, Math.round(a.balance) || rnd(30, 200) * 1000, c[0], c[1], Math.random() < c[2]); } }
             v.probes.forEach((p) => {
                 if (p.status === 'investigating') {
                     if (p.clues.length < 7 && Math.random() < 0.7) clue(p);
@@ -3562,7 +3562,7 @@
             const btn = (a, l, c) => `<button onclick="v12Probe('${p.id}','${a}')" class="px-3 py-1.5 rounded-lg ${c} font-bold text-xs cursor-pointer">${l}</button>`;
             return `<div class="glass-card rounded-xl p-3 text-xs space-y-1.5"><div class="flex justify-between gap-2 flex-wrap"><b>🧊 ${escapeHtml(getName(p))}</b><span class="text-slate-400">${p.id}${p.accId ? ' • ' + p.accId : ''} • ${formatMoney(p.amount)}</span></div><div class="text-amber-200">${t('কারণ', 'Cause')}: ${escapeHtml(t(p.causeBn, p.causeEn))}</div><div class="space-y-0.5">${p.clues.map((c) => `<div>${ico(c.sign)} <span class="text-slate-400">${t('দিন', 'Day')} ${c.day}</span> ${escapeHtml(t(c.bn, c.en))}</div>`).join('')}</div>${done ? `<div class="font-bold ${(p.status === 'closed') === p.guilty ? 'text-emerald-300' : 'text-rose-300'}">${p.status === 'closed' ? t('স্থায়ীভাবে বন্ধ', 'Permanently closed') : t('পুনরায় চালু', 'Reactivated')}</div>` : `<div class="flex gap-2 flex-wrap items-center pt-1">${p.status === 'investigating' ? `<span class="text-cyan-300">⏳ ${t('তদন্ত চলছে', 'Investigating')} (${left} ${t('দিন বাকি', 'day(s) left')})</span>${btn('extra', '🔎 ' + t('অতিরিক্ত তদন্ত (৳৫,০০০)', 'Extra inquiry (BDT 5,000)'), 'bg-amber-400 text-slate-950')}` : `${btn('close', '⛔ ' + t('স্থায়ীভাবে বন্ধ', 'Close permanently'), 'bg-rose-500 text-white')}${btn('reactivate', '✅ ' + t('অ্যাকাউন্ট চালু', 'Reactivate'), 'bg-emerald-500 text-slate-950')}`}</div>`}</div>`;
         };
-        const panel = `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-cyan-300">🧊 ${t('ফ্রিজড অ্যাকাউন্ট তদন্ত', 'Frozen Account Investigations')} <span class="text-xs text-slate-400">(${act.length} ${t('চলমান', 'active')})</span></h3><p class="text-xs text-slate-400">${t('তদন্তে ৩ কার্যদিবস লাগে। 🔴 দোষের ইঙ্গিত, 🟢 নির্দোষের ইঙ্গিত, ⚪ অস্পষ্ট — তথ্য ভুলও হতে পারে। শেষে নিজে সিদ্ধান্ত নিন; ভুল হলে পেনাল্টি।', 'Takes 3 working days. 🔴 points to guilt, 🟢 to innocence, ⚪ unclear — evidence can mislead. Make the final call yourself; wrong calls are penalised.')}</p><div class="grid md:grid-cols-2 gap-3">${ps.slice(0, 10).map(card).join('') || `<p class="text-xs text-slate-400">${t('কোনো ফ্রিজড অ্যাকাউন্ট নেই।', 'No frozen accounts.')}</p>`}</div></div>`;
+        const panel = `<div class="max-w-7xl mx-auto mb-4 glass-panel rounded-2xl p-4 space-y-2"><h3 class="font-bold text-cyan-300">🧊 ${t('ফ্রিজড অ্যাকাউন্ট তদন্ত', 'Frozen Account Investigations')} <span class="text-xs text-slate-400">(${act.length} ${t('চলমান', 'active')})</span></h3><p class="text-xs text-slate-400">${t('তদন্তে ৩ দিন লাগে। 🔴 দোষের ইঙ্গিত, 🟢 নির্দোষের ইঙ্গিত, ⚪ অস্পষ্ট — তথ্য ভুলও হতে পারে। শেষে নিজে সিদ্ধান্ত নিন; ভুল হলে পেনাল্টি।', 'Takes 3 days. 🔴 points to guilt, 🟢 to innocence, ⚪ unclear — evidence can mislead. Make the final call yourself; wrong calls are penalised.')}</p><div class="grid md:grid-cols-2 gap-3">${ps.slice(0, 10).map(card).join('') || `<p class="text-xs text-slate-400">${t('কোনো ফ্রিজড অ্যাকাউন্ট নেই।', 'No frozen accounts.')}</p>`}</div></div>`;
         return panel + _rm();
     };
     ensure(); renderAll();
@@ -5915,7 +5915,7 @@
     sec.innerHTML = `<div class="glass-panel rounded-2xl p-3 space-y-2" style="max-width:640px;margin:0 auto"><div class="flex justify-between items-center gap-2 flex-wrap"><h3 id="bhTitle" class="font-bold text-cyan-300"></h3><button type="button" id="bhToggle" class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"></button></div>
         <canvas id="bhCanvas" style="width:100%;aspect-ratio:${W}/${H};display:block;border-radius:12px;border:1px solid #334155;touch-action:pan-y;cursor:pointer"></canvas></div>`;
     main.parentNode.insertBefore(sec, main);
-    const cv = sec.querySelector('canvas'), ctx = cv.getContext('2d'), btn = sec.querySelector('#bhToggle');
+    const cv = sec.querySelector('canvas'), btn = sec.querySelector('#bhToggle'); let ctx = cv.getContext('2d');
     const K = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); cv.width = W * K; cv.height = H * K;
     const bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; let bgKey = '';
     let hidden = false; try { hidden = localStorage.getItem('smartbank_hall_hidden') === '1'; } catch (e) { }
@@ -5952,7 +5952,7 @@
         return [ax + dx / 2 + side * (dy / n) * h, ay + dy / 2 - side * (dx / n) * h];
     }
     function figure(x, y, s, o) {
-        const g = ctx, k = o.k % 4, L = LOOK[o.fem ? 'f' : 'm'][k], skin = SKIN[o.k % 3], dark = SKIND[o.k % 3], hair = HAIR[o.k % 3];
+        const g = ctx, k = o.k % 4, L = o.uni || LOOK[o.fem ? 'f' : 'm'][k], skin = SKIN[o.k % 3], dark = SKIND[o.k % 3], hair = HAIR[o.k % 3];
         const ph = o.phase || 0, walk = o.walk, breathe = walk ? 0 : Math.sin(o.ts / 700 + o.k) * .35;
         A.oval(x, y + 1, 12 * s, 3 * s, 'rgba(15,23,42,.28)');
         g.save(); g.translate(x, y); g.scale(s * (o.dir || 1), s);
@@ -5973,7 +5973,7 @@
             const el = joint(sx, sy, hx, hy, 9.2, -1);
             A.limb([[sx, sy], el], 4.8, far ? L[1] : L[0]); A.limb([el, [hx, hy]], 3.6, far ? L[1] : L[0]);
             A.dot(hx, hy, 2.2, far ? dark : skin);
-            if (!far) { A.limb([[sx, sy], el], .7, L[1]); if (o.hold === 'cash') { A.box(hx - 1, hy - 5, 9, 5.5, '#16a34a', 1); A.box(hx + 1, hy - 3.8, 5, 3, '#bbf7d0', 1); } if (o.hold === 'paper') { A.box(hx, hy - 8, 7, 9, '#fff', .8); A.limb([[hx + 1.4, hy - 5.5], [hx + 5.6, hy - 5.5]], .6, '#64748b'); A.limb([[hx + 1.4, hy - 3], [hx + 5.6, hy - 3]], .6, '#64748b'); } }
+            if (!far) { A.limb([[sx, sy], el], .7, L[1]); if (o.hold === 'bag') { A.box(hx - 3, hy - 2, 11, 9, '#111827', 2.5); A.box(hx - 1, hy - 4, 7, 2.5, '#374151', 1); A.box(hx + 1, hy + .5, 5, 3, '#16a34a', 1); } if (o.hold === 'box') { A.box(hx - 3, hy - 3, 13, 9, '#94a3b8', 1.5); A.box(hx - 3, hy - 3, 13, 2.5, '#fbbf24', 1); A.box(hx + 2, hy - 5, 3, 2.5, '#64748b', 1); } if (o.hold === 'cash') { A.box(hx - 1, hy - 5, 9, 5.5, '#16a34a', 1); A.box(hx + 1, hy - 3.8, 5, 3, '#bbf7d0', 1); } if (o.hold === 'paper') { A.box(hx, hy - 8, 7, 9, '#fff', .8); A.limb([[hx + 1.4, hy - 5.5], [hx + 5.6, hy - 5.5]], .6, '#64748b'); A.limb([[hx + 1.4, hy - 3], [hx + 5.6, hy - 3]], .6, '#64748b'); } }
         };
         const hx = lean + 1, hy = shY - 10;
         if (o.fem) { g.fillStyle = hair; g.beginPath(); g.moveTo(hx - 1, hy - 8); g.quadraticCurveTo(hx - 12, hy - 5, hx - 9.5, hy + 14 + (walk ? Math.sin(ph * 2) : 0)); g.quadraticCurveTo(hx - 4, hy + 17, hx - 1, hy + 8); g.fill(); }
@@ -6001,6 +6001,8 @@
         if (o.fem) A.dot(hx - 1.6, hy + 3.6, 1, '#facc15');
         else if (k === 1) { g.strokeStyle = '#111827'; g.lineWidth = .8; g.strokeRect(hx + 2.2, hy - 2.2, 4.2, 3.2); A.limb([[hx + 2.2, hy - 1], [hx - 1, hy - .4]], .7, '#111827'); }
         else if (k === 2) A.limb([[hx + 2, hy + 3], [hx + 6.6, hy + 2.8]], 1.2, hair);
+        if (o.mask) { A.box(hx - 6, hy - .5, 13, 7.5, '#0a0a0a', 3); A.box(hx + 1.5, hy - .4, 5.5, 1.8, '#f1f5f9', .8); }
+        if (o.cap) { A.box(hx - 7.6, hy - 9.8, 15, 5.4, o.cap, 2.4); A.box(hx + 2, hy - 5.2, 9, 1.8, '#0b1220', 1); }
         arm(ph + Math.PI, false);
         g.restore();
     }
@@ -6199,6 +6201,7 @@
         const n = [...main.querySelectorAll('[onclick]')].find((o) => o.getAttribute('onclick').includes(`'${h.id}'`));
         if (n) { const card = n.closest('.glass-card') || n.closest('.glass-panel') || n; card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.outline = '2px solid #22d3ee'; setTimeout(() => { card.style.outline = ''; }, 2000); }
     });
+    window.v34Figure = function (c, x, y, s, o) { const old = ctx; ctx = c; try { A.use(c, () => figure(x, y, s, o)); } finally { ctx = old; } };
     // only paint while the hall is actually on screen
     let onScreen = true; if (window.IntersectionObserver) new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; }).observe(cv);
     let last = 0, clockMs = 0;
@@ -6690,7 +6693,7 @@
     const lose = (amount, bn, en) => { amount = Math.max(0, Math.round(amount / 1000) * 1000); if (amount) addLedgerEntry(state, 'Security Loss', amount, 'out', bn, en); return amount; };
 
     function finish(x, act) {
-        const s = E(); let good = false, bn, en;
+        x.act = act; const s = E(); let good = false, bn, en;
         if (x.type === 'robbery') {
             const p = Math.min(0.95, 0.3 + s.guards * 0.15 + (s.cctv ? 0.15 : 0) + (act === 'alarm' ? 0.2 : act === 'police' ? 0.15 : act === 'guard' ? 0.05 * s.guards : -1));
             good = act !== 'miss' && Math.random() < p;
@@ -6712,7 +6715,7 @@
             else if (act === 'complain') { x.status = 'waiting'; x.until = SB.hourNow() + SB.rnd(2, 5); SB.ok('বিদ্যুৎ অফিসে জানানো হলো — ফিরতে কয়েক ঘণ্টা লাগবে।', 'Reported to the power office — it will take a few hours.'); return; }
             else { good = false; SB.rep(-3); bn = 'দীর্ঘ লোডশেডিংয়ে গ্রাহক ভোগান্তি।'; en = 'Customers suffered a long power cut.'; }
         }
-        x.status = 'done';
+        x.status = 'done'; x.good = good;
         SB.note('নিরাপত্তা ডেস্ক', 'Security Desk', bn, en);
         showToast(t(bn, en), good ? 'success' : 'error');
     }
@@ -7071,6 +7074,333 @@
     renderAll = function () { const r = _ra.apply(this, arguments); paint(); return r; };
     renderAll();
     if (state.v8 && !state.v8.tour) setTimeout(() => { if (!box && !state.v8.tour) window.v42Tour(); }, 600);
+})();
+</script>
+<script>
+/* ===== v43: ATM cash-van street and branch-security scene (2D, animated) ===== */
+(function () {
+    const A = window.v32Art, F = window.v34Figure, SB = window.SB; if (!A || !F || !SB) return;
+    const W = 360, K = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    const main = document.getElementById('workspaceContainer');
+    const ease = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    const night = () => state.hour < 6 || state.hour >= 18;
+    const UNI = ['#1e3a8a', '#172554', '#fbbf24', '#0f172a'];       // guard uniform
+    const COP = ['#1d4ed8', '#1e3a8a', '#e2e8f0', '#0f172a'];
+    const FIRE = ['#b91c1c', '#7f1d1d', '#fde047', '#1f2937'];
+    const DARK = ['#1f2937', '#111827', '#374151', '#0f172a'];
+
+    function make(id, H, title) {
+        const sec = document.createElement('section'); sec.id = id; sec.className = 'max-w-7xl mx-auto px-2 mb-3'; sec.style.display = 'none';
+        sec.innerHTML = `<div class="glass-panel rounded-2xl p-3 space-y-2" style="max-width:640px;margin:0 auto"><h3 class="font-bold text-cyan-300 text-sm"></h3><canvas style="width:100%;aspect-ratio:${W}/${H};display:block;border-radius:12px;border:1px solid #334155"></canvas><div class="text-xs text-slate-300"></div></div>`;
+        main.parentNode.insertBefore(sec, main);
+        const cv = sec.querySelector('canvas'); cv.width = W * K; cv.height = H * K;
+        const bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+        return { sec, cv, ctx: cv.getContext('2d'), bg, H, key: '', h3: sec.querySelector('h3'), info: sec.querySelector('div.text-xs'), title };
+    }
+    const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+
+    // ---------- shared vehicles ----------
+    function wheel(g, x, y, r, spin) {
+        A.dot(x, y, r, '#0f172a'); A.dot(x, y, r * .55, '#94a3b8');
+        g.strokeStyle = '#334155'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + Math.cos(spin) * r * .5, y + Math.sin(spin) * r * .5); g.lineTo(x - Math.cos(spin) * r * .5, y - Math.sin(spin) * r * .5); g.stroke();
+    }
+    // origin = centre of the vehicle at ground level; faces right when dir = 1
+    function van(g, x, y, dir, spin, ts, moving) {
+        g.save(); g.translate(x, y); g.scale(dir, 1);
+        A.oval(0, 0, 30, 3.2, 'rgba(0,0,0,.3)');
+        A.box(-28, -31, 38, 24, A.shade(0, -31, 0, -7, '#64748b', '#334155'), 3);               // cash box
+        A.box(-28, -20, 38, 3, '#fbbf24'); A.box(-24, -28, 12, 7, '#1e293b', 1.5);
+        g.strokeStyle = '#94a3b8'; g.lineWidth = .8; [-21, -18].forEach((q) => { g.beginPath(); g.moveTo(q, -28); g.lineTo(q, -21); g.stroke(); });
+        A.box(-6, -17, 13, 8, '#1e293b', 1.5); A.box(-5, -16, 3, 3, '#fbbf24');
+        g.fillStyle = A.shade(0, -26, 0, -7, '#60a5fa', '#1d4ed8'); g.beginPath(); g.moveTo(10, -26); g.lineTo(22, -26); g.quadraticCurveTo(29, -22, 30, -13); g.lineTo(30, -7); g.lineTo(10, -7); g.fill();
+        g.fillStyle = '#bae6fd'; g.beginPath(); g.moveTo(14, -23); g.lineTo(21, -23); g.quadraticCurveTo(26, -20, 27, -15); g.lineTo(14, -15); g.fill();
+        A.box(28, -12, 3, 4, '#fde68a', 1); A.box(-29, -12, 2, 4, '#dc2626', 1);
+        A.box(-26, -33.5, 12, 2.6, '#0f172a', 1); A.dot(-20, -35, 2.4, ts % 700 < 350 ? '#f59e0b' : '#78350f');
+        wheel(g, -16, -5, 5.2, spin); wheel(g, 19, -5, 5.2, spin);
+        g.restore();
+        if (moving && night()) { g.fillStyle = 'rgba(253,230,138,.18)'; g.beginPath(); g.moveTo(x + dir * 31, y - 12); g.lineTo(x + dir * 80, y - 20); g.lineTo(x + dir * 80, y - 2); g.fill(); }
+    }
+    function car(g, x, y, dir, spin, color, kind, ts) {
+        g.save(); g.translate(x, y); g.scale(dir, 1);
+        A.oval(0, 0, 26, 3, 'rgba(0,0,0,.3)');
+        if (kind === 'fire') {
+            A.box(-34, -26, 68, 20, A.shade(0, -26, 0, -6, '#ef4444', '#991b1b'), 3); A.box(-34, -16, 68, 2.5, '#f8fafc');
+            A.box(-30, -32, 38, 4, '#cbd5e1', 1); for (let q = -28; q < 6; q += 6) A.box(q, -33.6, 1.2, 6, '#94a3b8');
+            A.box(14, -34, 18, 10, A.shade(0, -34, 0, -24, '#ef4444', '#b91c1c'), 3); A.box(18, -32, 11, 6, '#bae6fd', 1.5);
+            [-22, 0, 22].forEach((q) => wheel(g, q, -5, 5.4, spin)); A.box(-8, -35.5, 12, 2.4, ts % 400 < 200 ? '#ef4444' : '#7f1d1d', 1);
+        } else {
+            const c1 = kind === 'police' ? '#f8fafc' : color, c2 = kind === 'police' ? '#cbd5e1' : '#334155';
+            A.box(-24, -13, 48, 8, A.shade(0, -13, 0, -5, c1, c2), 3);
+            g.fillStyle = c1; g.beginPath(); g.moveTo(-14, -13); g.lineTo(-8, -22); g.lineTo(9, -22); g.lineTo(16, -13); g.fill();
+            g.fillStyle = '#bae6fd'; g.beginPath(); g.moveTo(-11, -13); g.lineTo(-7, -20); g.lineTo(0, -20); g.lineTo(0, -13); g.fill(); g.beginPath(); g.moveTo(2, -13); g.lineTo(2, -20); g.lineTo(8, -20); g.lineTo(13, -13); g.fill();
+            if (kind === 'police') { A.box(-24, -9, 48, 2.2, '#1d4ed8'); A.box(-5, -25, 4, 3, ts % 300 < 150 ? '#ef4444' : '#7f1d1d', 1); A.box(1, -25, 4, 3, ts % 300 < 150 ? '#1e3a8a' : '#3b82f6', 1); }
+            A.box(22, -11, 3, 3, '#fde68a', 1); A.box(-25, -11, 2, 3, '#dc2626', 1);
+            wheel(g, -13, -4.5, 4.6, spin); wheel(g, 13, -4.5, 4.6, spin);
+        }
+        g.restore();
+        if (kind === 'police' || kind === 'fire') { const on = ts % 400 < 200; g.fillStyle = on ? 'rgba(239,68,68,.22)' : 'rgba(59,130,246,.22)'; g.beginPath(); g.arc(x, y - 22, 26, 0, 7); g.fill(); }
+    }
+    function sky(g, y0, y1) {
+        A.box(0, y0, W, y1 - y0, night() ? A.shade(0, y0, 0, y1, '#0b1226', '#1e2a52') : A.shade(0, y0, 0, y1, '#7dd3fc', '#e0f2fe'));
+        if (night()) { for (let i = 0; i < 24; i++) A.dot((i * 83) % W, 6 + (i * 37) % (y1 - 40), .7 + (i % 3) * .3, '#e2e8f0'); A.dot(318, 22, 9, '#f1f5f9'); A.dot(322, 20, 8, '#0f1a38'); }
+        else { A.dot(316, 24, 11, '#fde047'); A.oval(70, 28, 24, 7, 'rgba(255,255,255,.85)'); A.oval(84, 24, 18, 6, 'rgba(255,255,255,.85)'); A.oval(230, 40, 22, 6, 'rgba(255,255,255,.7)'); }
+    }
+    function skyline(g, base, tone) {
+        [[96, 38], [122, 54], [150, 30], [176, 62], [206, 40], [236, 52], [268, 34], [296, 58], [330, 44]].forEach(([x, h]) => {
+            A.box(x, base - h, 24, h, tone); for (let r = 0; r < h - 8; r += 9) for (let c = 0; c < 3; c++) if ((x + r + c * 5) % 3) A.box(x + 4 + c * 7, base - h + 5 + r, 3.5, 4, night() ? 'rgba(253,224,71,.65)' : 'rgba(255,255,255,.55)');
+        });
+    }
+
+    // =====================================================================
+    // 1. ATM street: the cash van drives out, unloads, and comes back
+    // =====================================================================
+    const AS = make('atmStreet', 206);
+    const gate = { open: 0 }, van1 = { x: 44, dir: 1, spin: 0, phase: 'idle', route: [], wait: [], u: 0, hold: 0 };
+    const prev = {}, shown = {}; let last1 = 0, label1 = '', amb = [{ x: 300, c: '#f43f5e', t: 3 }, { x: 80, c: '#fbbf24', t: 9 }];
+    const BASE = 154, ROAD_Y = 196;
+    const spacing = () => Math.min(50, (W - 124) / Math.max(1, state.atms.length));
+    const bx = (i) => 112 + i * spacing();
+    const short = (a) => String(t(a.nameBn, a.nameEn)).split(' ')[0];
+
+    function sceneryAtm() {
+        const g = AS.ctx, n = state.atms.length;
+        sky(g, 0, 110); skyline(g, 118, night() ? '#1b2547' : '#b7c3d6');
+        A.box(0, 110, W, 60, night() ? '#1f2937' : '#d9dee7');
+        A.box(74, BASE, W - 74, 16, night() ? '#475569' : '#cbd5e1'); A.box(74, BASE + 14, W - 74, 3, 'rgba(0,0,0,.18)');
+        A.box(0, 170, W, 36, A.shade(0, 170, 0, 206, '#3f4a5c', '#2b3342'));
+        g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.6; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(74, 188); g.lineTo(W, 188); g.stroke(); g.setLineDash([]);
+        A.box(74, 170, W - 74, 2, '#94a3b8');
+        // bank building covers the road on the left so vehicles drive out of it
+        A.box(0, 34, 78, 172, A.shade(0, 0, 78, 0, '#e9e0cc', '#cfc4a8'));
+        A.box(-2, 28, 82, 9, '#7c5f45'); A.box(6, 20, 66, 9, '#a98467', 3);
+        A.box(6, 44, 66, 16, '#0f766e', 3); A.text('🏦 SmartBank', 39, 56, 9.5, '#ecfeff');
+        [10, 46].forEach((x) => { A.box(x, 68, 22, 28, '#475569', 2); A.box(x + 2, 70, 18, 24, night() ? '#fde68a' : A.shade(0, 70, 0, 94, '#bae6fd', '#e0f2fe'), 1.5); A.box(x + 10, 70, 1.6, 24, '#475569'); });
+        A.box(10, 104, 22, 4, '#fef9c3'); A.text(t('ATM নগদ কেন্দ্র', 'Cash centre'), 21, 107.5, 5.5, '#713f12');
+        A.box(46, 118, 30, 88, '#2b3342', 3); A.text(t('গ্যারেজ', 'Garage'), 61, 130, 6.5, '#fbbf24');
+        A.box(8, 150, 26, 56, '#3b2f20', 2); A.box(11, 153, 20, 52, 'rgba(186,230,253,.55)', 1.5); A.box(20.4, 153, 1.4, 52, '#3b2f20'); A.dot(18, 180, 1.4, '#fbbf24'); A.dot(23.6, 180, 1.4, '#fbbf24');
+        A.box(0, 200, 78, 6, '#9ca3af');
+        // trees
+        [[96, 150], [352, 150]].forEach(([x, y]) => { A.box(x - 1.5, y - 14, 3, 14, '#78350f'); A.dot(x, y - 20, 9, '#15803d'); A.dot(x - 5, y - 16, 6, '#16a34a'); A.dot(x + 5, y - 16, 6, '#22c55e'); });
+    }
+    function drawBooth(g, i, a, shownCash, targeted, ts) {
+        const x = bx(i), w = Math.min(28, spacing() - 6), pct = Math.max(0, Math.min(1, shownCash / (a.maxCash || 1))), low = pct < .2, down = a.maintHoursLeft > 0;
+        A.oval(x, BASE + 1, w / 2 + 4, 2.6, 'rgba(0,0,0,.25)');
+        A.box(x - w / 2, 110, w, 44, A.shade(x - w / 2, 0, x + w / 2, 0, '#14b8a6', '#0f766e'), 3);
+        A.box(x - w / 2 - 2, 105, w + 4, 6, '#134e4a', 2);
+        A.box(x - w / 2 + 3, 116, w - 6, 13, down ? '#78350f' : '#0b1220', 2);
+        A.box(x - w / 2 + 4, 117, w - 8, 11, down ? '#f59e0b' : (ts % 3000 < 160 ? '#7dd3fc' : '#0ea5e9'), 1.5);
+        if (down) A.text('⚙', x, 126, 8, '#fff');
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) A.box(x - 6 + c * 4.6, 132 + r * 4, 3.4, 2.6, '#cbd5e1', .6);
+        A.box(x - w / 2 + 3, 144, w - 6, 3.2, '#020617', 1);
+        // cash level (what the booth really holds, shown after the van has unloaded)
+        A.box(x - w / 2, BASE + 4, w, 4.4, 'rgba(15,23,42,.8)', 2); A.box(x - w / 2 + .6, BASE + 4.6, Math.max(0, (w - 1.2) * pct), 3.2, pct < .2 ? '#ef4444' : pct < .5 ? '#f59e0b' : '#22c55e', 1.4);
+        if (low) { A.dot(x, 100, 3.2, ts % 800 < 400 ? '#ef4444' : '#7f1d1d'); }
+        ctxTag(g, short(a), x, 99 - (low ? 4 : 0), 6);
+        if (targeted) { const b = Math.sin(ts / 160) * 2; g.fillStyle = '#fbbf24'; g.beginPath(); g.moveTo(x - 5, 80 + b); g.lineTo(x + 5, 80 + b); g.lineTo(x, 88 + b); g.fill(); }
+    }
+    function ctxTag(g, s, x, y, size) { g.font = `bold ${size}px sans-serif`; const w = g.measureText(s).width + 5; A.box(x - w / 2, y - size, w, size + 2.5, 'rgba(15,23,42,.8)', 3); A.text(s, x, y, size, '#f8fafc'); }
+
+    function frameAtm(ts, dt) {
+        const g = AS.ctx, key = [night(), state.atms.length, isBn()].join();
+        if (key !== AS.key) { AS.key = key; g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, AS.H); sceneryAtm(); const b = AS.bg.getContext('2d'); b.clearRect(0, 0, AS.bg.width, AS.bg.height); b.drawImage(AS.cv, 0, 0); }
+        g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(AS.bg, 0, 0); g.setTransform(K, 0, 0, K, 0, 0);
+        const v = van1;
+        // ---- spot refills: any rise in booth cash sends the van ----
+        state.atms.forEach((a, i) => {
+            if (prev[a.id] == null) { prev[a.id] = shown[a.id] = a.cash; }
+            if (a.cash > prev[a.id] + 999) {
+                const trip = { id: a.id, to: a.cash, amount: a.cash - prev[a.id] };
+                const inRoute = v.route.find((r) => r.id === a.id) || v.wait.find((r) => r.id === a.id);
+                if (inRoute) { inRoute.to = a.cash; inRoute.amount += trip.amount; }
+                else if (v.phase === 'out' && v.x < bx(i) - 24 && v.route.every((r) => bx(state.atms.findIndex((o) => o.id === r.id)) <= bx(i) || true)) { v.route.push(trip); v.route.sort((p, q) => state.atms.findIndex((o) => o.id === p.id) - state.atms.findIndex((o) => o.id === q.id)); }
+                else v.wait.push(trip);
+            } else if (!v.route.concat(v.wait).some((r) => r.id === a.id) && !(v.cur && v.cur.id === a.id)) shown[a.id] = a.cash;
+            prev[a.id] = a.cash;
+        });
+        // ---- van state machine ----
+        const spd = 64 * (1 + Math.min(.6, (v.route.length + v.wait.length) * .12));
+        const idxOf = (id) => state.atms.findIndex((a) => a.id === id);
+        const dest = () => (v.cur ? bx(idxOf(v.cur.id)) : 44);
+        let moving = false;
+        if (v.phase === 'idle') {
+            gate.target = 0;
+            if (v.wait.length) { v.wait.sort((p, q) => idxOf(p.id) - idxOf(q.id)); v.route = v.wait; v.wait = []; v.cur = v.route.shift(); v.phase = 'gate'; v.u = 0; v.x = 44; v.dir = 1; }
+        } else if (v.phase === 'gate') { gate.target = 1; v.u += dt; if (v.u > .7) v.phase = 'out'; }
+        else if (v.phase === 'out') {
+            gate.target = v.x < 112 ? 1 : 0;
+            const d = dest() - v.x, st = Math.min(Math.abs(d), spd * dt); v.x += Math.sign(d) * st; v.spin += st / 5.2; moving = st > .01; v.dir = 1;
+            if (Math.abs(dest() - v.x) < .5) { v.phase = 'unload'; v.u = 0; }
+        } else if (v.phase === 'unload') {
+            v.u += dt; const a = state.atms.find((o) => o.id === v.cur.id);
+            if (a && v.u > 1.4 && v.u < 2.8) shown[a.id] = shown[a.id] + (v.cur.to - shown[a.id]) * Math.min(1, dt * 4);
+            if (v.u >= 3.9) { if (a) shown[a.id] = a.cash; if (v.route.length) { v.cur = v.route.shift(); v.phase = 'out'; } else { v.cur = null; v.phase = 'back'; } }
+        } else if (v.phase === 'back') {
+            v.dir = -1; gate.target = v.x < 112 ? 1 : 0; const st = Math.min(v.x - 44, spd * dt); v.x -= st; v.spin -= st / 5.2; moving = st > .01;
+            if (v.x <= 44.5) { v.phase = 'idle'; v.x = 44; }
+        }
+        gate.open += ((gate.target || 0) - gate.open) * Math.min(1, dt * 8);
+        const state_ = v.phase === 'idle' ? t('ভ্যান গ্যারেজে আছে', 'Van is in the garage') : v.phase === 'back' ? t('টাকা পৌঁছে দিয়ে ভ্যান ফিরছে', 'Van is heading back') : v.phase === 'unload' ? t(`${short(state.atms[idxOf(v.cur.id)] || { nameBn: '', nameEn: '' })} বুথে টাকা ভরা হচ্ছে`, 'Loading cash into the booth') : t(`ভ্যান যাচ্ছে — ${formatMoney(v.cur ? v.cur.amount : 0)}`, `Van on its way — ${formatMoney(v.cur ? v.cur.amount : 0)}`);
+        label1 = state_ + (v.route.length + v.wait.length ? t(` • অপেক্ষায় ${v.route.length + v.wait.length}টি`, ` • ${v.route.length + v.wait.length} more waiting`) : '');
+
+        // ---- garage shutter ----
+        A.box(46, 118, 30, 88 * (1 - gate.open) , '#64748b', 2); g.strokeStyle = 'rgba(15,23,42,.35)'; g.lineWidth = .8; for (let y = 124; y < 118 + 88 * (1 - gate.open); y += 7) { g.beginPath(); g.moveTo(46, y); g.lineTo(76, y); g.stroke(); }
+        // ---- ambient cars on the upper lane ----
+        amb.forEach((c) => { c.x -= 38 * dt; if (c.x < 40) { c.x = W + 40 + (c.t * 7) % 90; c.c = ['#f43f5e', '#fbbf24', '#38bdf8', '#a3e635', '#c084fc'][Math.floor(c.x) % 5]; } g.save(); g.beginPath(); g.rect(78, 160, W, 50); g.clip(); car(g, c.x, 183, -1, c.x / 4.6, c.c, 'car', ts); g.restore(); });
+        // ---- booths ----
+        const target = new Set(v.route.concat(v.wait, v.cur ? [v.cur] : []).map((r) => r.id));
+        state.atms.forEach((a, i) => drawBooth(g, i, a, shown[a.id] != null ? shown[a.id] : a.cash, target.has(a.id), ts));
+        // ---- van and guards ----
+        if (v.phase !== 'idle') {
+            g.save(); g.beginPath(); g.rect(78, 150, W, 60); g.clip();
+            van(g, v.x, ROAD_Y, v.dir, v.spin, ts, moving);
+            g.restore();
+            if (v.phase === 'unload' && v.cur) {
+                const i = idxOf(v.cur.id), x0 = v.x - 10, x1 = bx(i), u = v.u, k = ease;
+                let gx = x0, gy = ROAD_Y - 3, walk = false, hold = 'box', dir = 1;
+                if (u < .4) { gx = x0; } else if (u < 1.4) { const p = k((u - .4) / 1); gx = x0 + (x1 - x0) * p; gy = ROAD_Y - 3 - (ROAD_Y - 3 - (BASE + 6)) * p; walk = true; dir = x1 >= x0 ? 1 : -1; }
+                else if (u < 2.8) { gx = x1; gy = BASE + 6; hold = 'box'; }
+                else if (u < 3.8) { const p = k((u - 2.8) / 1); gx = x1 + (x0 - x1) * p; gy = BASE + 6 + (ROAD_Y - 3 - (BASE + 6)) * p; walk = true; hold = null; dir = x0 >= x1 ? 1 : -1; }
+                else { gx = x0; hold = null; }
+                const sc = .4 + (gy - 150) / 300;
+                F(g, v.x + 24, ROAD_Y - 2, .44, { k: 1, fem: false, ts, dir: -1, uni: UNI, cap: '#0f172a', walk: false });
+                F(g, gx, gy, sc, { k: 3, fem: false, ts, dir, uni: UNI, cap: '#0f172a', walk, phase: u * 7, hold });
+                if (u > 1.5 && u < 2.8) { A.box(bx(i) - 8, 143, 16, 2, '#4ade80'); }
+            }
+            if (night()) { g.fillStyle = 'rgba(2,6,23,.0)'; }
+        }
+        setText(AS.info, label1);
+    }
+
+    // =====================================================================
+    // 2. Security scene
+    // =====================================================================
+    const SS = make('secScene', 232);
+    const seenEv = new Map(), resp = []; let first2 = true;
+    const walkers = [{ x: 30, v: 18, k: 2, fem: true }, { x: 260, v: -14, k: 0, fem: false }];
+    const sec = () => SB.S().sec || { guards: 1, events: [] };
+
+    function scenerySec() {
+        const g = SS.ctx; sky(g, 0, 150); skyline(g, 150, night() ? '#18203f' : '#aebbd0');
+        A.box(0, 150, W, 82, night() ? '#2b3342' : '#c9d0db'); A.box(0, 205, W, 27, A.shade(0, 205, 0, 232, '#3f4a5c', '#2b3342'));
+        g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.4; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(0, 220); g.lineTo(W, 220); g.stroke(); g.setLineDash([]);
+        // building
+        A.box(40, 24, 280, 160, A.shade(0, 0, 0, 184, '#ece3cf', '#d6cbb0')); A.box(34, 18, 292, 10, '#7c5f45'); A.box(40, 28, 280, 4, 'rgba(0,0,0,.15)');
+        A.box(120, 36, 120, 22, '#0f766e', 4); A.text('🏦 SmartBank', 180, 52, 13, '#ecfeff');
+        [66, 88, 270, 292].forEach((x) => A.box(x, 62, 8, 118, 'rgba(0,0,0,.07)'));
+        A.box(140, 176, 80, 8, '#94a3b8'); A.box(146, 184, 68, 6, '#7f8ea3');
+        A.box(150, 96, 60, 84, '#334155', 3); A.box(179, 96, 2, 84, '#0f172a');
+        [[56, 70], [248, 70]].forEach(([x, y]) => { A.box(x, y, 56, 58, '#64748b', 3); });
+        A.box(0, 188, 40, 20, '#9ca3af', 2); A.box(320, 188, 40, 20, '#9ca3af', 2);
+        A.text(t('ব্যাংক শাখা', 'Bank branch'), 180, 90, 6.5, '#475569');
+    }
+    function flame(g, x, y, s, ts, seed) {
+        const f = Math.sin(ts / 90 + seed) * .18 + 1, h = 34 * s * f;
+        g.fillStyle = '#ea580c'; g.beginPath(); g.moveTo(x - 9 * s, y); g.quadraticCurveTo(x - 10 * s, y - h * .5, x + Math.sin(ts / 70 + seed) * 4, y - h); g.quadraticCurveTo(x + 11 * s, y - h * .45, x + 9 * s, y); g.fill();
+        g.fillStyle = '#fbbf24'; g.beginPath(); g.moveTo(x - 5 * s, y); g.quadraticCurveTo(x - 5 * s, y - h * .4, x, y - h * .72); g.quadraticCurveTo(x + 6 * s, y - h * .4, x + 5 * s, y); g.fill();
+        g.fillStyle = '#fef9c3'; g.beginPath(); g.ellipse(x, y - 3 * s, 2.6 * s, 5 * s, 0, 0, 7); g.fill();
+    }
+    function smoke(g, x, y, ts, n) { for (let i = 0; i < n; i++) { const p = ((ts / 2200) + i / n) % 1; g.fillStyle = `rgba(71,85,105,${.42 * (1 - p)})`; g.beginPath(); g.arc(x + Math.sin(p * 6 + i) * 8 + p * 12, y - p * 52, 5 + p * 12, 0, 7); g.fill(); } }
+
+    function frameSec(ts, dt) {
+        const g = SS.ctx, S = sec(), ev = S.events || [], key = [night(), isBn()].join();
+        if (key !== SS.key) { SS.key = key; g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, SS.H); scenerySec(); const b = SS.bg.getContext('2d'); b.clearRect(0, 0, SS.bg.width, SS.bg.height); b.drawImage(SS.cv, 0, 0); }
+        g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(SS.bg, 0, 0); g.setTransform(K, 0, 0, K, 0, 0);
+        const open = (type) => ev.find((x) => x.type === type && (x.status === 'open' || x.status === 'waiting'));
+        const rob = open('robbery'), fire = open('fire'), pow = open('power');
+        // transitions -> response scenes (only while this scene is on screen)
+        ev.forEach((x) => {
+            const was = seenEv.get(x.id), now = x.status;
+            if (!first2 && was && was !== 'done' && now === 'done') resp.push({ type: x.type, good: x.good, act: x.act, t0: ts, id: x.id });
+            seenEv.set(x.id, now);
+        });
+        first2 = false;
+        for (let i = resp.length - 1; i >= 0; i--) if (ts - resp[i].t0 > 9500) resp.splice(i, 1);
+        const lights = !pow, lit = lights ? 1 : 0;
+        // windows
+        [[56, 70], [248, 70]].forEach(([x, y]) => { A.box(x + 3, y + 3, 50, 52, lit ? (night() ? '#fde68a' : A.shade(0, y, 0, y + 58, '#bae6fd', '#e0f2fe')) : '#0b1220', 2); A.box(x + 27, y + 3, 1.6, 52, '#64748b'); A.box(x + 3, y + 28, 50, 1.6, '#64748b'); });
+        A.box(153, 99, 54, 78, lit ? (night() ? '#fcd34d' : '#bae6fd') : '#0b1220', 2); A.box(179, 99, 2, 78, '#0f172a');
+        if (!lit && Math.sin(ts / 130) > .6) A.box(153, 99, 54, 78, 'rgba(250,204,21,.12)', 2);
+        // alarm lamp
+        const alarm = !!(rob || fire);
+        A.box(171, 64, 18, 8, '#374151', 3); A.dot(180, 64, 6, alarm ? (ts % 500 < 250 ? '#ef4444' : '#7f1d1d') : '#7f1d1d');
+        if (alarm) { g.fillStyle = ts % 500 < 250 ? 'rgba(239,68,68,.2)' : 'rgba(59,130,246,.14)'; g.beginPath(); g.arc(180, 64, 34, 0, 7); g.fill(); }
+        // CCTV
+        const cam = S.cctv; A.box(46, 52, 12, 4, '#475569', 1.5);
+        if (cam) {
+            const a = Math.sin(ts / 1400) * .55 + .35; g.save(); g.translate(52, 58); g.rotate(a);
+            g.fillStyle = 'rgba(253,224,71,.13)'; g.beginPath(); g.moveTo(8, 0); g.lineTo(150, -36); g.lineTo(150, 40); g.fill();
+            A.box(-3, -4, 16, 8, '#e2e8f0', 2); A.box(11, -3, 4, 6, '#0f172a', 1); g.restore(); A.dot(51, 56, 1.4, ts % 1000 < 500 ? '#ef4444' : '#450a0a');
+        } else ctxTag(g, t('CCTV নেই', 'No CCTV'), 52, 76, 6);
+        // sprinkler pipe and extinguisher
+        if (S.fire) { A.box(60, 34, 240, 2, '#94a3b8'); [100, 180, 260].forEach((x) => { A.box(x - 1, 36, 2, 5, '#94a3b8'); A.dot(x, 42, 2.4, '#ef4444'); }); A.box(133, 146, 8, 20, '#dc2626', 3); A.box(135, 142, 4, 5, '#111827', 1); }
+        else ctxTag(g, t('অগ্নিব্যবস্থা নেই', 'No fire system'), 100, 46, 6);
+        // generator
+        if (S.gen) {
+            A.box(326, 150, 30, 34, A.shade(0, 150, 0, 184, '#64748b', '#334155'), 3); A.box(329, 154, 24, 8, '#f59e0b', 2); A.text('GEN', 341, 160.5, 6, '#451a03'); A.box(332, 168, 18, 3, '#1e293b'); A.box(350, 142, 3, 10, '#475569');
+            const run = resp.some((r) => r.type === 'power') || (pow && false); if (run) for (let i = 0; i < 4; i++) { const p = ((ts / 900) + i / 4) % 1; g.fillStyle = `rgba(148,163,184,${.5 * (1 - p)})`; g.beginPath(); g.arc(351 + p * 8, 140 - p * 26, 3 + p * 5, 0, 7); g.fill(); }
+        } else ctxTag(g, t('জেনারেটর নেই', 'No generator'), 340, 176, 6);
+        // fire
+        if (fire) {
+            const k = S.fire ? .6 : 1; flame(g, 84, 128, 1.2 * k, ts, 1); flame(g, 104, 128, 1 * k, ts, 3); flame(g, 270, 128, 1.3 * k, ts, 5); flame(g, 292, 128, 1 * k, ts, 7); flame(g, 120, 30, .9 * k, ts, 9); flame(g, 240, 30, .8 * k, ts, 11);
+            smoke(g, 94, 70, ts, 5); smoke(g, 280, 70, ts, 5); smoke(g, 180, 24, ts, 4);
+            if (S.fire) { g.strokeStyle = 'rgba(125,211,252,.7)'; g.lineWidth = 1.2; [100, 180, 260].forEach((x) => { for (let i = 0; i < 5; i++) { const p = ((ts / 380) + i / 5) % 1; g.beginPath(); g.moveTo(x, 43); g.lineTo(x + (i - 2) * 9 * p, 43 + 70 * p); g.stroke(); } }); }
+            A.text('🔥', 180, 20, 14, '#fff');
+        }
+        // fire engine response
+        const fr = resp.find((r) => r.type === 'fire');
+        if (fr && (fr.act === 'brigade' || fr.act === 'miss')) {
+            const u = (ts - fr.t0) / 1000, x = u < 2.2 ? W + 60 - ease(u / 2.2) * 150 : u > 7 ? W - 90 + ease((u - 7) / 2.2) * 160 : W - 90, d = u < 2.2 || u > 7 ? -1 : -1;
+            car(g, x, 226, d, x / 5, '#ef4444', 'fire', ts);
+            if (u > 2.6 && u < 6.8) { g.strokeStyle = 'rgba(147,197,253,.85)'; g.lineWidth = 2.2; for (let i = 0; i < 6; i++) { const p = ((ts / 300) + i / 6) % 1; g.beginPath(); g.moveTo(x - 30 - p * 60, 196 - p * 60 + 10); g.lineTo(x - 36 - p * 66, 196 - p * 66 + 10); g.stroke(); } }
+            F(g, x - 60, 216, .5, { k: 1, fem: false, ts, dir: -1, uni: FIRE, cap: '#facc15', hold: null });
+        }
+        // robbers
+        const rr = resp.find((r) => r.type === 'robbery');
+        const people = [];
+        if (rob) { const c = (ts / 1000) % 5.4, p = Math.min(1, c / 3.2), x1 = -24 + ease(p) * 142; [0, 1].forEach((i) => { people.push(() => F(g, x1 - i * 24, 200 + i * 4, .62, { k: 2 + i, fem: false, ts, dir: 1, uni: DARK, mask: true, walk: p < 1, phase: ts / 70 + i, hold: i ? 'bag' : null, reach: p >= 1 ? .8 : 0 })); }); if (c > 3.2) ctxTag(g, t('টাকা দাও!', 'Give us the cash!'), 120, 170, 8); }
+        if (rr) {
+            const u = (ts - rr.t0) / 1000;
+            if (rr.good) {
+                const px = u < 2 ? W + 50 - ease(u / 2) * 130 : u > 7.3 ? 230 + ease((u - 7.3) / 2) * 170 : 230;
+                car(g, px, 226, -1, px / 5, '#f8fafc', 'police', ts);
+                [0, 1].forEach((i) => F(g, 190 - i * 22, 204 + i * 3, .6, { k: 2 + i, fem: false, ts, dir: i ? 1 : -1, uni: DARK, mask: false, wave: true, hold: null }));
+                [0, 1].forEach((i) => F(g, 214 + i * 20, 207 - i * 3, .62, { k: i, fem: false, ts, dir: -1, uni: COP, cap: '#1e3a8a', hold: null }));
+                if (u > 2 && u < 7) ctxTag(g, t('ডাকাত ধরা পড়েছে!', 'Robbers arrested!'), 190, 176, 8);
+            } else if (u < 5) { const x = 150 - ease(u / 5) * 200; [0, 1].forEach((i) => people.push(() => F(g, x + i * 22, 204, .62, { k: 2 + i, fem: false, ts, dir: -1, uni: DARK, mask: true, walk: true, phase: ts / 60 + i, hold: 'bag' }))); if (u < 4) ctxTag(g, t('ডাকাতরা পালিয়ে গেছে!', 'The robbers escaped!'), 150, 176, 8); }
+        }
+        // guards
+        const guards = Math.min(3, S.guards || 0), posts = [{ x: 126, d: 1 }, { x: 234, d: -1 }, { x: 86, d: 1 }];
+        for (let i = 0; i < guards; i++) { const p = posts[i]; people.push(() => { F(g, p.x, 196, .74, { k: i + 1, fem: false, ts: ts + i * 700, dir: p.d, uni: UNI, cap: '#0f172a', wave: alarm, talk: alarm, hold: null }); A.box(p.x + p.d * 9 - 1, 150, 2, 28, '#0f172a', 1); }); }
+        if (!guards) ctxTag(g, t('কোনো গার্ড নেই', 'No guard on duty'), 180, 196, 7);
+        // passers-by
+        if (!rob && !fire && state.hour >= 7 && state.hour < 22) walkers.forEach((w, i) => { w.x += w.v * dt; if (w.x > W + 30) w.x = -30; if (w.x < -30) w.x = W + 30; people.push(() => F(g, w.x, 214 + i * 3, .6, { k: w.k, fem: w.fem, ts, dir: Math.sign(w.v), walk: true, phase: w.x / 7 })); });
+        people.forEach((f) => f());
+        // power cut darkness and the lights coming back
+        if (pow) { g.fillStyle = night() ? 'rgba(2,6,23,.45)' : 'rgba(2,6,23,.32)'; g.fillRect(0, 0, W, 205); A.text('⚡', 180, 20, 15, ts % 1100 < 700 ? '#fde047' : '#a16207'); }
+        const pr = resp.find((r) => r.type === 'power'); if (pr) { const u = (ts - pr.t0) / 1000; if (u < 1.2) { g.fillStyle = `rgba(254,243,199,${.35 * (1 - u / 1.2)})`; g.fillRect(0, 0, W, 205); } }
+        const msg = rob ? t('🚨 ডাকাতির চেষ্টা চলছে!', '🚨 Robbery in progress!') : fire ? t('🔥 আগুন লেগেছে!', '🔥 Fire!') : pow ? t('⚡ বিদ্যুৎ নেই', '⚡ Power is out') : resp.length ? t('✅ পরিস্থিতি সামাল দেওয়া হয়েছে', '✅ Situation handled') : t('🛡 সব স্বাভাবিক', '🛡 All quiet');
+        setText(SS.info, msg + ' • ' + t(`গার্ড ${S.guards || 0}`, `${S.guards || 0} guard(s)`) + (S.cctv ? ' • CCTV' : '') + (S.fire ? t(' • অগ্নিব্যবস্থা', ' • fire system') : '') + (S.gen ? t(' • জেনারেটর', ' • generator') : ''));
+    }
+
+    // ---------- one loop for both scenes ----------
+    let last = 0, clock = 0;
+    (function loop(ts) {
+        requestAnimationFrame(loop);
+        const showA = currentTab === 'atm' && !!(state.v8 && state.atms), showS = currentTab === 'security' && !!(state.v8 && SB.S);
+        AS.sec.style.display = showA ? '' : 'none'; SS.sec.style.display = showS ? '' : 'none';
+        // keep watching booth cash even when the tab is hidden so a refill is never missed
+        if (document.hidden || ts - last < 30) return;
+        const dt = Math.min(.1, (ts - last) / 1000); last = ts; clock += dt * 1000;
+        if (!showA && !showS) { if (state.v8 && state.atms) state.atms.forEach((a) => { if (!(van1.route.length || van1.wait.length || van1.cur)) prev[a.id] = shown[a.id] = a.cash; }); return; }
+        try {
+            if (showA) { setText(AS.h3, '🚐 ' + t('ATM ক্যাশ ভ্যান', 'ATM cash van')); A.use(AS.ctx, () => frameAtm(clock, dt)); }
+            if (showS) { setText(SS.h3, '🛡 ' + t('শাখার নিরাপত্তা', 'Branch security')); A.use(SS.ctx, () => frameSec(clock, dt)); }
+        } catch (e) { console.warn('v43 scene', e); }
+    })(0);
+
+    // old probes keep the new 3-day limit
+    const fixProbes = () => { try { ((state.v8 && state.v8.probes) || []).forEach((p) => { if (p.status === 'investigating' && p.dueDay > p.openedDay + 3) p.dueDay = p.openedDay + 3; }); } catch (e) { } };
+    SB.dayHooks.push(fixProbes); SB.hourHooks.push(fixProbes); fixProbes();
 })();
 </script>
 </body>
