@@ -88,7 +88,7 @@
             <div class="text-[11px] text-slate-400" data-i18n="repLabel">রেপুটেশন</div>
             <div id="kpiRep" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5">৮২%</div>
         </div>
-        <div class="glass-panel rounded-2xl p-3">
+        <div class="glass-panel rounded-2xl p-3" style="display:none">
             <div class="text-[11px] text-slate-400" data-i18n="mistakeLabel">ইনসপেকশন ভুল</div>
             <div id="kpiMistakes" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5">০ / ১৫</div>
         </div>
@@ -174,8 +174,8 @@
                 id: 'education',
                 bn: 'শিক্ষা লোন',
                 en: 'Education Loan',
-                minBalance: 15000,
-                minCreditScore: 620,
+                minBalance: 9000,
+                minCreditScore: 570,
                 interestRate: 0.06,
                 termDays: 60,
                 docHintBn: 'ভর্তি সনদ, শিক্ষার্থী আইডি ও ন্যূনতম ৳১৫,০০০ ব্যালেন্স',
@@ -185,8 +185,8 @@
                 id: 'home',
                 bn: 'হোম লোন',
                 en: 'Home Loan',
-                minBalance: 80000,
-                minCreditScore: 700,
+                minBalance: 48000,
+                minCreditScore: 650,
                 interestRate: 0.085,
                 termDays: 120,
                 docHintBn: 'জমির দলিল/ফ্ল্যাট কাগজ, ন্যূনতম ৳৮০,০০০ ব্যালেন্স ও ৭০০+ স্কোর',
@@ -196,8 +196,8 @@
                 id: 'employment',
                 bn: 'কর্মসংস্থান লোন',
                 en: 'Employment / SME Loan',
-                minBalance: 35000,
-                minCreditScore: 650,
+                minBalance: 21000,
+                minCreditScore: 600,
                 interestRate: 0.10,
                 termDays: 60,
                 docHintBn: 'ট্রেড লাইসেন্স/কর্মসংস্থান প্রমাণ ও ৳৩৫,০০০ ব্যালেন্স',
@@ -207,8 +207,8 @@
                 id: 'microfinance',
                 bn: 'মাইক্রোফাইন্যান্স (ক্ষুদ্রঋণ)',
                 en: 'Microfinance Group Loan',
-                minBalance: 5000,
-                minCreditScore: 590,
+                minBalance: 3000,
+                minCreditScore: 540,
                 interestRate: 0.075,
                 termDays: 45,
                 docHintBn: 'ক্ষুদ্র উদ্যোক্তা সনদ, ৳৫,০০০ সঞ্চয় ও ২ জন স্থানীয় জামিনদার',
@@ -218,8 +218,8 @@
                 id: 'agri_women',
                 bn: 'কৃষি ও নারী উদ্যোক্তা লোন',
                 en: 'Agri & Women Entrepreneur Loan',
-                minBalance: 12000,
-                minCreditScore: 615,
+                minBalance: 7000,
+                minCreditScore: 565,
                 interestRate: 0.07,
                 termDays: 60,
                 docHintBn: 'কৃষি/উদ্যোক্তা নিবন্ধন, ৳১২,০০০ ব্যালেন্স ও সক্রিয় অ্যাকাউন্ট',
@@ -229,8 +229,8 @@
                 id: 'foreign',
                 bn: 'বৈদেশিক লোন',
                 en: 'Foreign Trade Loan',
-                minBalance: 120000,
-                minCreditScore: 730,
+                minBalance: 72000,
+                minCreditScore: 680,
                 interestRate: 0.095,
                 termDays: 90,
                 docHintBn: 'এলসি/আমদানি-রপ্তানি কাগজ, ৳১,২০,০০০ ব্যালেন্স ও ৭৩০+ স্কোর',
@@ -954,29 +954,9 @@
         }
 
         function recordInspectionMistake(reasonBn, reasonEn, fine = 15000) {
-            state.mistakes += 1;
-            state.reputation = Math.max(0, state.reputation - 4);
-            addLedgerEntry(state, 'Inspection Penalty', fine, 'out', reasonBn, reasonEn);
-            showToast(`⚠️ ${t('ইনসপেকশন ভুল', 'Inspection Mistake')} (${state.mistakes}/${state.maxMistakes}): ${isBn() ? reasonBn : reasonEn}`, 'error');
-
-            if (state.mistakes >= state.maxMistakes) {
-                openModal(
-                    t('১৫টি ইনসপেকশন ভুল — ব্যাংক লাইসেন্স স্থগিত!', '15 Inspection Mistakes — License Suspended!'),
-                    `<p class="text-rose-300">${t('সর্বোচ্চ ১৫টি ইনসপেকশন ভুল হওয়ায় নিয়ন্ত্রক সংস্থা নতুন র‍্যান্ডম ক্যারেকটার নিয়ে গেমটি রিসেট করছে।', 'Reached 15 inspection mistakes. Restarting with fresh randomized characters.')}</p>`,
-                    [
-                        {
-                            label: t('নতুন করে শুরু করুন', 'Restart Simulation'),
-                            cls: 'bg-rose-500 text-white font-bold',
-                            onClick: () => {
-                                state = createInitialState();
-                                saveGameState();
-                                closeModal();
-                                location.reload();
-                            }
-                        }
-                    ]
-                );
-            }
+            // no inspection-mistake counter or fine any more: a wrong call only costs reputation
+            state.reputation = Math.max(0, state.reputation - 6);
+            showToast(`⚠️ ${t('ভুল সিদ্ধান্ত', 'Wrong call')} (−৬ ${t('রেপুটেশন', 'rep')}): ${isBn() ? reasonBn : reasonEn}`, 'error');
         }
 
         function findActiveAccountForClaim(claimedAccountId, customerNameBn, customerNameEn) {
@@ -1575,7 +1555,7 @@
                         <div class="flex justify-between border-t border-slate-800 pt-1.5"><span>${t('নিট দৈনিক ব্যালেন্স পরিবর্তন', 'Net Daily Change')}:</span><strong class="${netDay >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${netDay >= 0 ? '+' : ''}${formatMoney(netDay)}</strong></div>
                         <div class="flex justify-between"><span>${t('কিস্তি (EMI) আদায়', 'Loan EMIs Collected')}:</span><strong>${emiCollectedCount}</strong></div>
                         <div class="flex justify-between"><span>${t('বর্তমান ব্যাংক মূলধন', 'Current Bank Capital')}:</span><strong class="text-cyan-300">${formatMoney(state.capital)}</strong></div>
-                        <div class="flex justify-between"><span>${t('রেপুটেশন ও ভুল', 'Reputation & Mistakes')}:</span><strong>${state.reputation}% | ${state.mistakes}/${state.maxMistakes}</strong></div>
+                        <div class="flex justify-between"><span>${t('রেপুটেশন', 'Reputation')}:</span><strong>${state.reputation}%</strong></div>
                     </div>
                     <p class="text-xs text-slate-300">${t(`দিন ${state.day}-এর নতুন গ্রাহক, লোন, ইন্টারব্যাংক চেক ও কল/ইমেইল যুক্ত হয়েছে।`, `New clients, loans, interbank cheques & calls/emails arrived for Day ${state.day}.`)}</p>
                     `,
@@ -1605,7 +1585,7 @@
                     const lType = pickRandom(loanKeys);
                     const persona = getRandomPersona();
                     const oBank = pickRandom(OTHER_BANKS);
-                    const isFake = rType === 'interbank_cheque' && Math.random() < 0.45;
+                    const isFake = rType === 'interbank_cheque' && Math.random() < 0.22;
 
                     state.counterRequests.push({
                         id: 'REQ-' + state.day + '-' + Math.floor(Math.random() * 900 + 100),
@@ -1618,16 +1598,16 @@
                         otherBankBn: rType === 'interbank_cheque' ? oBank.bn : null,
                         otherBankEn: rType === 'interbank_cheque' ? oBank.en : null,
                         chequeLeafNo: (rType === 'withdraw_cheque' || rType === 'interbank_cheque') ? 'CHQ-' + Math.floor(10000 + Math.random() * 89999) : null,
-                        clearingOrderOk: !isFake && Math.random() > 0.2,
+                        clearingOrderOk: !isFake && Math.random() > 0.06,
                         isFakeCheque: isFake,
-                        signatureMatch: !isFake && Math.random() > 0.2,
+                        signatureMatch: !isFake && Math.random() > 0.06,
                         personaBn: persona.bn,
                         personaEn: persona.en,
                         amount: (10 + Math.floor(Math.random() * 140)) * 1000,
-                        creditScore: 580 + Math.floor(Math.random() * 240),
-                        kyc: Math.random() > 0.16,
-                        face: Math.random() > 0.16,
-                        docValid: !isFake && Math.random() > 0.22,
+                        creditScore: 650 + Math.floor(Math.random() * 190),
+                        kyc: Math.random() > 0.05,
+                        face: Math.random() > 0.05,
+                        docValid: !isFake && Math.random() > 0.08,
                         processDays: (rType === 'open_account' || rType === 'loan') ? 3 : 0,
                         createdDay: state.day,
                         status: 'pending'
@@ -2897,7 +2877,7 @@
                         </div>
                         <div class="glass-card rounded-xl p-3.5 space-y-1">
                             <div class="font-bold text-rose-300">৪. ${t('১৫টি ভুলের সীমা ও দৈনিক ২৫ AP', '4. 15-Mistake Limit & 25 Daily AP')}</div>
-                            <p class="text-slate-300">${t('প্রতিদিন ২৫টি কাজের সুযোগ (AP) পাবেন। মাসের ১ তারিখে স্টেটমেন্ট ও ৯ তারিখে রক্ষণাবেক্ষণ বার্তা পাঠাতে ভুলবেন না—১৫টি ভুল হলে গেম রিসেট হবে।', 'You get 25 AP daily. Send statements on Day 1 and maintenance alerts on Day 9—reaching 15 mistakes restarts the game.')}</p>
+                            <p class="text-slate-300">${t('প্রতিদিন ২৫টি কাজের সুযোগ (AP) পাবেন। মাসের ১ তারিখে স্টেটমেন্ট ও ৯ তারিখে রক্ষণাবেক্ষণ বার্তা পাঠাতে ভুলবেন না—রেপুটেশন ০ হলে গেম রিসেট হবে।', 'You get 25 AP daily. Send statements on Day 1 and maintenance alerts on Day 9—reputation 0 restarts the game.')}</p>
                         </div>
                     </div>
                 </div>
@@ -4467,8 +4447,8 @@
         if (isWeekendHoliday(state.day)) return;
         const types = ['open_account', 'deposit', 'withdraw_cash', 'withdraw_cheque', 'interbank_cheque', 'loan', 'credit_card'], n = rnd(9, 15);
         for (let i = 0; i < n; i++) {
-            const t0 = pk(types), ex = state.accounts.length && Math.random() < 0.7 ? pk(state.accounts) : null, p = ex ? { bn: ex.customerNameBn, en: ex.customerNameEn } : generateCustomerPair(state), per = getRandomPersona(), ob = pk(OTHER_BANKS), fake = t0 === 'interbank_cheque' && Math.random() < 0.35;
-            state.counterRequests.push({ id: 'REQ-' + state.day + '-X' + rnd(100, 999), type: t0, loanType: pk(Object.keys(LOAN_CRITERIA)), claimedAccountId: ex ? ex.id : (t0 !== 'open_account' ? 'AC-' + rnd(7000, 9900) : null), customerNameBn: p.bn, customerNameEn: p.en, nidSubmitted: ex ? ex.nid : 'NID-' + rnd(1000000, 9999999), otherBankBn: t0 === 'interbank_cheque' ? ob.bn : null, otherBankEn: t0 === 'interbank_cheque' ? ob.en : null, chequeLeafNo: (t0 === 'withdraw_cheque' || t0 === 'interbank_cheque') ? 'CHQ-' + rnd(10000, 99999) : null, clearingOrderOk: !fake && Math.random() > 0.2, isFakeCheque: fake, signatureMatch: !fake && Math.random() > 0.2, personaBn: per.bn, personaEn: per.en, amount: rnd(10, 150) * 1000, creditScore: rnd(580, 820), kyc: Math.random() > 0.16, face: Math.random() > 0.16, docValid: !fake && Math.random() > 0.22, processDays: (t0 === 'open_account' || t0 === 'loan') ? 3 : 0, createdDay: state.day, status: 'scheduled', arrSet: true, arr: Math.random() < 0.2 ? 16 : rnd(9, 15) });
+            const t0 = pk(types), ex = state.accounts.length && Math.random() < 0.7 ? pk(state.accounts) : null, p = ex ? { bn: ex.customerNameBn, en: ex.customerNameEn } : generateCustomerPair(state), per = getRandomPersona(), ob = pk(OTHER_BANKS), fake = t0 === 'interbank_cheque' && Math.random() < 0.2;
+            state.counterRequests.push({ id: 'REQ-' + state.day + '-X' + rnd(100, 999), type: t0, loanType: pk(Object.keys(LOAN_CRITERIA)), claimedAccountId: ex ? ex.id : (t0 !== 'open_account' ? 'AC-' + rnd(7000, 9900) : null), customerNameBn: p.bn, customerNameEn: p.en, nidSubmitted: ex ? ex.nid : 'NID-' + rnd(1000000, 9999999), otherBankBn: t0 === 'interbank_cheque' ? ob.bn : null, otherBankEn: t0 === 'interbank_cheque' ? ob.en : null, chequeLeafNo: (t0 === 'withdraw_cheque' || t0 === 'interbank_cheque') ? 'CHQ-' + rnd(10000, 99999) : null, clearingOrderOk: !fake && Math.random() > 0.06, isFakeCheque: fake, signatureMatch: !fake && Math.random() > 0.06, personaBn: per.bn, personaEn: per.en, amount: rnd(10, 150) * 1000, creditScore: rnd(650, 840), kyc: Math.random() > 0.05, face: Math.random() > 0.05, docValid: !fake && Math.random() > 0.08, processDays: (t0 === 'open_account' || t0 === 'loan') ? 3 : 0, createdDay: state.day, status: 'scheduled', arrSet: true, arr: Math.random() < 0.2 ? 16 : rnd(9, 15) });
         }
     }
     function extraOnline() {
@@ -6335,7 +6315,7 @@
     SB.reportParts.push((done) => {
         const s = SB.S(), start = s.start || { rep: state.reputation, mistakes: state.mistakes }, faults = (s.faults || []).filter((f) => !f.shown);
         faults.forEach((f) => { f.shown = true; });
-        const diff = state.reputation - start.rep, fromFaults = -4 * faults.length, other = diff - fromFaults;
+        const diff = state.reputation - start.rep, fromFaults = -6 * faults.length, other = diff - fromFaults;
         const cost = {};
         (state.ledger || []).filter((l) => l.day === done && l.dir === 'out').forEach((l) => { const k = t(l.noteBn, l.noteEn); cost[k] = (cost[k] || 0) + l.amount; });
         const top = Object.entries(cost).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -6391,7 +6371,7 @@
         const findings = [];
         let score = 100;
         const hit = (cond, pts, bn, en) => { if (cond) { score -= pts; findings.push({ bn: `${bn} (−${pts})`, en: `${en} (−${pts})` }); } };
-        hit(faults > 0, Math.min(40, faults * 5), `গত মাসে ${faults}টি ইনসপেকশন ভুল`, `${faults} inspection mistakes this month`);
+        hit(faults > 0, Math.min(40, faults * 5), `গত মাসে ${faults}টি ভুল সিদ্ধান্ত`, `${faults} wrong calls this month`);
         hit(state.reputation < 70, 15, 'রেপুটেশন ৭০%-এর নিচে', 'Reputation below 70%');
         hit(state.capital < 3000000, 15, 'রিজার্ভ বিপজ্জনকভাবে কম', 'Reserve dangerously low');
         hit(overdue > 0, Math.min(20, overdue * 5), 'সময় পেরোনো কাজ জমে আছে', 'Overdue work is piling up');
@@ -6556,7 +6536,7 @@
     function tag(r) {
         if (r.px || !(r.type === 'deposit' || isCheque(r)) || !['pending', 'scheduled', 'deferred'].includes(r.status)) return;
         const kind = isCheque(r) ? 'cheque' : 'note';
-        const fake = r.type === 'interbank_cheque' ? !!r.isFakeCheque || Math.random() < 0.05 : Math.random() < (kind === 'note' ? 0.18 : 0.15);
+        const fake = r.type === 'interbank_cheque' ? !!r.isFakeCheque || Math.random() < 0.03 : Math.random() < (kind === 'note' ? 0.10 : 0.09);
         if (r.type === 'interbank_cheque' && fake) { r.isFakeCheque = false; r.clearingOrderOk = true; r.signatureMatch = true; r.docValid = true; } // only the paper itself gives it away
         r.px = { kind, fake, flaw: SB.pk(Object.keys(FLAW[kind])), area: SB.pk(Object.keys(FLAW[kind])), n: SB.rnd(100000, 899999), seen: false };
     }
@@ -6622,7 +6602,7 @@
             SB.save();
         };
         openModal(cheque ? t('🔬 চেক পরীক্ষা', '🔬 Examine the cheque') : t('🔬 টাকা পরীক্ষা', '🔬 Examine the money'),
-            `${sample}${officer ? `<div class="text-xs text-cyan-300">💡 ${escapeHtml(t(officer.nameBn, officer.nameEn))}: ${t(`“${area[0]}” ভালো করে দেখুন।`, `“Look closely at ${area[1]}.”`)}</div>` : ''}<p class="text-xs text-slate-300">${t('ভালো করে মিলিয়ে নিজে সিদ্ধান্ত দিন।', 'Compare carefully and decide for yourself.')}</p>`,
+            `${sample}<div class="text-xs text-cyan-300">💡 ${escapeHtml(officer ? t(officer.nameBn, officer.nameEn) : t('সিনিয়র ক্যাশিয়ার', 'Senior cashier'))}: ${(p.hintOk === undefined && (p.hintOk = officer ? true : Math.random() < 0.8), p.hintOk ? p.fake : !p.fake) ? t(`“${area[0]}” এ গরমিল মনে হচ্ছে — ভালো করে দেখুন।`, `“Something looks off with ${area[1]}.”`) : (p.fake ? t('আমার তো সব ঠিকই লাগছে...', 'Looks fine to me...') : t('এটা দেখতে আসল মনে হচ্ছে।', 'This looks genuine to me.'))}</div><p class="text-xs text-slate-300">${t('ভালো করে মিলিয়ে নিজে সিদ্ধান্ত দিন।', 'Compare carefully and decide for yourself.')}</p>`,
             [{ label: t('পরে', 'Later'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
             { label: t('🚫 জাল', '🚫 Fake'), cls: 'bg-rose-500 text-white font-bold', onClick: done(false) },
             { label: t('✅ আসল', '✅ Genuine'), cls: 'bg-emerald-500 text-slate-950 font-bold', onClick: done(true) }]);
@@ -7402,6 +7382,186 @@
     const fixProbes = () => { try { ((state.v8 && state.v8.probes) || []).forEach((p) => { if (p.status === 'investigating' && p.dueDay > p.openedDay + 3) p.dueDay = p.openedDay + 3; }); } catch (e) { } };
     SB.dayHooks.push(fixProbes); SB.hourHooks.push(fixProbes); fixProbes();
 })();
+</script>
+<script>
+/* ===== v44: no inspection mistakes, harder reputation, forced restart at 0, AI call centre 24/7 ===== */
+(function () {
+    const SB = window.SB, A = window.v32Art, F = window.v34Figure; if (!SB) return;
+    // ---------- forced restart when reputation reaches 0 ----------
+    let dead = false;
+    function overlay() {
+        if (document.getElementById('v44Dead')) return;
+        const d = document.createElement('div'); d.id = 'v44Dead';
+        d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.97);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center';
+        d.innerHTML = `<div style="max-width:380px"><div style="font-size:54px">🏚️</div><h2 style="color:#fb7185;font-weight:800;font-size:22px;margin:8px 0">${t('রেপুটেশন ০ — ব্যাংক বন্ধ!', 'Reputation 0 — Bank shut down!')}</h2><p style="color:#cbd5e1;font-size:14px;margin-bottom:18px">${t('গ্রাহকদের আস্থা পুরোপুরি হারানোয় নিয়ন্ত্রক সংস্থা ব্যাংকের লাইসেন্স বাতিল করেছে। আপনাকে শুরু থেকে নতুন করে খেলতে হবে।', 'Customers lost all trust and the regulator cancelled your licence. You must start over from the beginning.')}</p><button id="v44Restart" style="background:#f43f5e;color:#fff;font-weight:800;padding:12px 28px;border-radius:14px;font-size:16px">${t('নতুন করে শুরু করুন', 'Start over')}</button></div>`;
+        document.body.appendChild(d);
+        document.getElementById('v44Restart').onclick = () => { try { state = createInitialState(); saveGameState(); } catch (e) { } location.reload(); };
+    }
+    function checkDead() {
+        if (!state || state.reputation > 0) return;
+        dead = true; window.v44Dead = true; overlay();
+    }
+    const _oh = advanceOneHour; advanceOneHour = function () { if (dead) return; _oh.apply(this, arguments); checkDead(); };
+    const _nd = advanceNextDay; advanceNextDay = function () { if (dead) return; _nd.apply(this, arguments); checkDead(); };
+    const _ra = renderAll; renderAll = function () { _ra(); try { checkDead(); } catch (e) { } };
+    setInterval(() => { try { checkDead(); } catch (e) { } }, 500);
+    checkDead();
+
+    // ---------- reputation pressure ----------
+    SB.dayHooks.push((done) => {
+        if (dead) return;
+        const wait = state.counterRequests.filter((r) => r.status === 'pending' && r.createdDay < state.day && !r.late44).length;
+        let loss = state.reputation > 40 ? 1 : 0;
+        if (wait >= 4) loss += Math.min(4, Math.floor(wait / 4));
+        if (loss) { state.reputation = Math.max(0, state.reputation - loss); SB.note('রেপুটেশন কমেছে', 'Reputation fell', `গ্রাহকদের আস্থা ধরে রাখা কঠিন${wait >= 4 ? ` — ${wait}টি আবেদন জমে আছে` : ''} (−${loss})`, `Keeping trust is hard${wait >= 4 ? ` — ${wait} requests are piling up` : ''} (−${loss})`); }
+        if (state.capital < 2000000 && state.reputation > 0) state.reputation = Math.max(0, state.reputation - 1);
+    });
+
+    // ---------- AI call centre (24/7) ----------
+    const cc = () => { const s = SB.S(); return s.cc || (s.cc = { call: true, email: true, handled: 0, day: 0, repToday: 0, last: 0, today: 0 }); };
+    function work() {
+        if (!state.v8 || dead) return 0;
+        const c = cc(); if (c.day !== state.day) { c.day = state.day; c.repToday = 0; c.today = 0; }
+        const list = state.messages.filter((m) => Array.isArray(m.replyOptions) && !m.replied && ((m.channel === 'Phone' && c.call) || (m.channel === 'Email' && c.email))).slice(0, 10);
+        list.forEach((m) => {
+            const ok = m.replyOptions.find((o) => o.correct); if (!ok) return;
+            const ch = m.channel, before = state.reputation; m.channel = 'Email'; window.v23AiFree = true;
+            try { replyToCustomerMessage(m.id, ok.id); } finally { window.v23AiFree = false; m.channel = ch; }
+            m.byAi = true; c.handled++; c.today++; if (ch === 'Phone') c.lastP = Date.now(); else c.lastE = Date.now();
+            const gain = state.reputation - before, allow = Math.max(0, Math.min(1, 3 - c.repToday));
+            state.reputation = Math.min(100, before + Math.min(gain, allow)); c.repToday += Math.min(gain, allow);
+        });
+        if (list.length) { c.last = Date.now(); SB.save(); }
+        return list.length;
+    }
+    SB.hourHooks.push(() => {
+        if (!state.v8 || dead) return;
+        const c = cc(), closed = !SB.officeOpen();
+        if (closed && (c.call || c.email) && Math.random() < 0.35 && typeof createRandomCustomerQuery === 'function') {
+            try { const g = createRandomCustomerQuery(state, false), m = g.msg; m.channel = (c.call && (!c.email || Math.random() < .5)) ? 'Phone' : 'Email'; m.senderBn = m.channel === 'Phone' ? 'ফোন কাস্টমার কেয়ার (Phone)' : 'ইমেইল সাপোর্ট (Email)'; m.senderEn = m.channel === 'Phone' ? 'Phone Call Center (Phone)' : 'Email Support (Email)'; state.messages.unshift(m); if (state.messages.length > 60) state.messages.length = 60; } catch (e) { }
+        }
+        work();
+    });
+    const _rm = renderMessagesTab; renderMessagesTab = function () { try { work(); } catch (e) { console.warn(e); } return _rm(); };
+    setInterval(() => { try { if (currentTab === 'messages' && work()) renderAll(); } catch (e) { } }, 2500);
+
+    // ---------- scene ----------
+    if (!A || !F) return;
+    const W = 360, H = 210, K = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    const main = document.getElementById('workspaceContainer');
+    const sec = document.createElement('section'); sec.className = 'max-w-7xl mx-auto px-2 mb-3'; sec.style.display = 'none';
+    sec.innerHTML = `<div class="glass-panel rounded-2xl p-3 space-y-2" style="max-width:640px;margin:0 auto"><div class="flex items-center justify-between gap-2"><h3 class="font-bold text-cyan-300 text-sm" id="ccT"></h3><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">24/7</span></div><canvas style="width:100%;aspect-ratio:${W}/${H};display:block;border-radius:12px;background:#0f172a"></canvas><div class="flex gap-2 flex-wrap" id="ccChips"></div><div class="text-xs text-slate-300" id="ccInfo"></div></div>`;
+    main.parentNode.insertBefore(sec, main);
+    const cv = sec.querySelector('canvas'); cv.width = W * K; cv.height = H * K; const ctx = cv.getContext('2d');
+    const bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; let bgKey = '';
+    const night = () => state.hour < 6 || state.hour >= 18;
+    function drawBg() {
+        const key = night() + '|' + (SB.officeOpen() ? 1 : 0); if (key === bgKey) return; bgKey = key;
+        const g = bg.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, H);
+        A.use(g, () => {
+            g.fillStyle = night() ? A.shade(0, 0, 0, 170, '#1e2a52', '#141c3a') : A.shade(0, 0, 0, 170, '#7aa5d8', '#4f7db8'); g.fillRect(0, 0, W, 170);
+            g.fillStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < W; x += 40) g.fillRect(x, 0, 1, 170);
+            g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 150, W, 20);
+            // sign, clock, poster
+            A.box(14, 8, 96, 34, '#052e2b', 6); g.strokeStyle = '#34d399'; g.lineWidth = 1.4; g.strokeRect(16, 10, 92, 30);
+            A.text('24/7', 62, 22, 15, '#34d399'); A.text(t('কল • ইমেইল সাপোর্ট', 'Call • Email support'), 62, 35, 7, '#a7f3d0');
+            A.dot(180, 28, 16, '#e2e8f0'); A.dot(180, 28, 13.5, '#0f172a');
+            A.box(300, 8, 44, 38, '#fef3c7', 3); A.text('🤖', 322, 22, 15, '#000'); A.text('AI', 322, 38, 9, '#1d4ed8');
+            A.text(night() ? '🌙' : '☀️', 236, 28, 15, '#fde047');
+            // plant between the two desks
+            A.box(172, 136, 16, 14, '#7c2d12', 3); g.fillStyle = '#16a34a'; [[-8, -10], [0, -18], [8, -10], [0, -6]].forEach(([dx, dy]) => { g.beginPath(); g.ellipse(180 + dx, 136 + dy, 4.5, 9, dx / 12, 0, 6.3); g.fill(); });
+        });
+    }
+    const chips = sec.querySelector('#ccChips'), info = sec.querySelector('#ccInfo'), ccT = sec.querySelector('#ccT');
+    chips.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; const c = cc(); c[b.dataset.k] = !c[b.dataset.k]; SB.save(); chipsKey = ''; if (c[b.dataset.k]) work(); renderAll(); });
+    let chipsKey = '', last = 0, clock = 0;
+    function paintChips() {
+        const c = cc(), pend = state.messages.filter((m) => m.replyOptions && !m.replied && (m.channel === 'Phone' || m.channel === 'Email')).length, key = [c.call, c.email, c.handled, pend, isBn()].join();
+        if (key === chipsKey) return; chipsKey = key;
+        const chip = (k, ic, bn, en) => `<button data-k="${k}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${c[k] ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-slate-800 text-slate-400 border-slate-600'}">${ic} ${t(bn, en)}: ${c[k] ? t('চালু ২৪/৭', 'ON 24/7') : t('বন্ধ', 'OFF')}</button>`;
+        chips.innerHTML = chip('call', '📞', 'কল', 'Call') + chip('email', '✉️', 'ইমেইল', 'Email');
+        info.textContent = t(`🤖 AI অপারেটর সব কল ও ইমেইলের ১০০% সঠিক উত্তর দেয় — দিনে-রাতে, ছুটিতেও। মোট সমাধান: ${c.handled} • অপেক্ষমাণ: ${pend}`, `🤖 The AI operator answers every call and email 100% correctly — day, night and holidays. Solved: ${c.handled} • waiting: ${pend}`);
+    }
+    function agent(g, cx, o, ts) {
+        const top = 150, blink = ts % 3300 < 140, bob = o.sleep ? 0 : Math.sin(ts / 700 + cx) * .8;
+        A.box(cx - 28, 98, 56, 60, '#1e293b', 13);                                                          // chair back
+        if (o.long) A.box(cx - 19, 70 + bob, 38, 40, o.hair, 17);
+        g.fillStyle = o.shirt; g.beginPath(); g.moveTo(cx - 28, top); g.lineTo(cx - 26, 120); g.quadraticCurveTo(cx - 24, 105, cx - 8, 103 + bob); g.lineTo(cx + 8, 103 + bob); g.quadraticCurveTo(cx + 24, 105, cx + 26, 120); g.lineTo(cx + 28, top); g.fill();
+        g.fillStyle = o.collar; g.beginPath(); g.moveTo(cx - 9, 103 + bob); g.lineTo(cx, 117 + bob); g.lineTo(cx + 9, 103 + bob); g.fill();
+        g.fillStyle = '#fbbf24'; g.fillRect(cx + 6, 114, 1.6, 12); A.box(cx + 3, 126, 8, 6, '#f8fafc', 1.5);   // lanyard + ID
+        A.box(cx - 4.5, 92 + bob, 9, 14, o.skin2, 3);                                                        // neck
+        A.dot(cx - 14, 86 + bob, 3.2, o.skin); A.dot(cx + 14, 86 + bob, 3.2, o.skin);
+        A.oval(cx, 84 + bob, 13.5, 15.5, o.skin);
+        g.fillStyle = o.hair; g.beginPath(); g.moveTo(cx - 15, 87 + bob); g.bezierCurveTo(cx - 19, 60 + bob, cx + 19, 60 + bob, cx + 15, 87 + bob); g.quadraticCurveTo(cx + 12, 77 + bob, cx + 2, 74 + bob); g.quadraticCurveTo(cx - 8, 78 + bob, cx - 15, 87 + bob); g.fill();
+        // face
+        const ey = 85 + bob, eh = o.sleep || blink ? .35 : 2.3;
+        [-5.2, 5.2].forEach((dx) => { A.oval(cx + dx, ey, 1.9, eh, '#1e293b'); if (eh > 1) A.dot(cx + dx + .6, ey - .8, .6, '#fff'); });
+        g.strokeStyle = o.hair; g.lineWidth = 1.2; g.lineCap = 'round'; [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(cx + s * 8, ey - 5); g.lineTo(cx + s * 3, ey - 5.6 - (o.sleep ? 0 : 0)); g.stroke(); });
+        if (o.glasses) { g.strokeStyle = '#0f172a'; g.lineWidth = 1.1; [-5.2, 5.2].forEach((dx) => { g.beginPath(); g.arc(cx + dx, ey, 4.2, 0, 6.3); g.stroke(); }); g.beginPath(); g.moveTo(cx - 1, ey); g.lineTo(cx + 1, ey); g.stroke(); }
+        A.dot(cx - 8.5, 91 + bob, 2, 'rgba(244,114,182,.35)'); A.dot(cx + 8.5, 91 + bob, 2, 'rgba(244,114,182,.35)');
+        const my = 93 + bob;
+        if (o.talk) A.oval(cx, my, 2.8, 1.2 + Math.abs(Math.sin(ts / 95)) * 2.6, '#7f1d1d');
+        else if (o.sleep) { g.strokeStyle = '#7f1d1d'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 2, my); g.lineTo(cx + 2, my); g.stroke(); }
+        else { g.strokeStyle = '#9f1239'; g.lineWidth = 1.3; g.beginPath(); g.arc(cx, my - 2, 3.2, .15 * Math.PI, .85 * Math.PI); g.stroke(); }
+        // headset
+        if (o.headset) { g.strokeStyle = '#111827'; g.lineWidth = 2.6; g.beginPath(); g.arc(cx, 83 + bob, 16.5, Math.PI * 1.03, Math.PI * 1.97); g.stroke(); A.box(cx - 19.5, 80 + bob, 6, 12, '#0f172a', 3); A.box(cx + 13.5, 80 + bob, 6, 12, '#0f172a', 3); A.box(cx - 18, 82 + bob, 3, 5, '#38bdf8', 1.5); g.strokeStyle = '#0f172a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 17, 92 + bob); g.quadraticCurveTo(cx - 14, 101 + bob, cx - 6, 98 + bob); g.stroke(); A.dot(cx - 5.5, 98 + bob, 2, '#ef4444'); }
+    }
+    function arms(g, cx, o, ts) {
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        [-1, 1].forEach((s) => {
+            const k = o.type ? Math.sin(ts / 75 + (s > 0 ? 1.7 : 0)) * 2.2 : 0, hx = cx + s * 11, hy = 151 + k - (o.type ? 0 : 0);
+            g.strokeStyle = o.shirt; g.lineWidth = 8.5; g.beginPath(); g.moveTo(cx + s * 24, 116); g.quadraticCurveTo(cx + s * 31, 142, hx, hy - 1); g.stroke();
+            g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + s * 26, 120); g.quadraticCurveTo(cx + s * 32, 142, hx + s * 2, hy - 2); g.stroke();
+            A.dot(hx, hy + 1, 3.6, o.skin);
+        });
+    }
+    function bubble(g, x, y, w, h, tail, draw) {
+        g.fillStyle = 'rgba(248,250,252,.96)'; A.box(x, y, w, h, 'rgba(248,250,252,.96)', 8);
+        g.beginPath(); g.moveTo(tail, y + h - 1); g.lineTo(tail + 5, y + h - 1); g.lineTo(tail - 1, y + h + 7); g.fill(); draw(x, y, w, h);
+    }
+    function frame(ts) {
+        drawBg(); const g = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(K, 0, 0, K, 0, 0);
+        const c = cc(), now = Date.now(), bP = c.call && now - (c.lastP || 0) < 4500, bE = c.email && now - (c.lastE || 0) < 4500;
+        const A1 = { shirt: '#7c3aed', collar: '#f5f3ff', skin: '#f2c9a5', skin2: '#e0b08a', hair: '#1f1235', long: true, headset: true, talk: bP, sleep: !c.call, type: false },
+            A2 = { shirt: '#0d9488', collar: '#ccfbf1', skin: '#e8b98f', skin2: '#d49d73', hair: '#2b1b12', long: false, headset: false, glasses: true, talk: false, sleep: !c.email, type: bE };
+        A.use(g, () => {
+            const clk = (state.hour % 12) / 12 * 6.283 - 1.5708, mn = ((ts / 4000) % 1) * 6.283 - 1.5708; g.lineCap = 'round'; g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(180, 28); g.lineTo(180 + Math.cos(clk) * 7, 28 + Math.sin(clk) * 7); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(180, 28); g.lineTo(180 + Math.cos(mn) * 10, 28 + Math.sin(mn) * 10); g.stroke();
+            agent(g, 92, A1, ts); agent(g, 268, A2, ts);
+            // desk
+            A.box(10, 150, 340, 9, A.shade(0, 150, 0, 159, '#b45309', '#92400e'), 2); A.box(10, 159, 340, 60, A.shade(0, 159, 0, 215, '#7c2d12', '#431407'), 0);
+            g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(10, 159, 340, 2);
+            // monitors (backs) + keyboards
+            [[92, bP, c.call, '#38bdf8'], [268, bE, c.email, '#4ade80']].forEach(([cx, busy, on, col]) => {
+                A.box(cx - 25, 124, 50, 27, '#0f172a', 4); A.box(cx - 5, 150, 10, 3, '#334155'); A.dot(cx, 137, 3, on ? (busy && ts % 500 < 250 ? '#fff' : col) : '#334155');
+                if (on && busy) { g.fillStyle = col; g.globalAlpha = .12; g.fillRect(cx - 40, 98, 80, 52); g.globalAlpha = 1; }
+                A.box(cx - 17, 153, 34, 4.5, '#cbd5e1', 1.5);
+            });
+            arms(g, 92, A1, ts); arms(g, 268, A2, ts);
+            // name plates
+            [[92, '📞', t('কল', 'Call'), c.call], [268, '✉️', t('ইমেইল', 'Email'), c.email]].forEach(([cx, ic, nm, on]) => { A.box(cx - 36, 176, 72, 20, on ? '#064e3b' : '#1f2937', 6); A.text(ic + ' ' + nm + (on ? ' • 24/7' : ' • OFF'), cx, 186, 8, on ? '#a7f3d0' : '#94a3b8'); });
+            // speech bubbles
+            bubble(g, 122, 46, 56, 26, 128, (x, y, w, h) => {
+                if (!c.call) return A.text('💤', x + w / 2, y + h / 2, 12, '#64748b');
+                if (bP) { for (let i = 0; i < 7; i++) { const hh = 3 + Math.abs(Math.sin(ts / 100 + i * .9)) * 12; g.fillStyle = '#0ea5e9'; g.fillRect(x + 10 + i * 6.2, y + h / 2 - hh / 2, 3.4, hh); } } else A.text('📞 ' + t('অপেক্ষায়', 'Ready'), x + w / 2, y + h / 2, 8, '#0369a1');
+            });
+            bubble(g, 296, 52, 54, 26, 300, (x, y, w, h) => {
+                if (!c.email) return A.text('💤', x + w / 2, y + h / 2, 12, '#64748b');
+                if (bE) { A.text('✉️', x + 12, y + h / 2, 10, '#000'); for (let i = 0; i < 3; i++) { g.fillStyle = '#16a34a'; g.fillRect(x + 22, y + 6 + i * 6, 8 + ((ts / 80 + i * 9) % 20), 2.6); } } else A.text('✉️ ' + t('অপেক্ষায়', 'Ready'), x + w / 2, y + h / 2, 8, '#166534');
+            });
+            if (bP || bE) { const p = (ts / 900) % 1; g.globalAlpha = 1 - p; A.text('✅', 180, 100 - p * 26, 13, '#16a34a'); g.globalAlpha = 1; }
+            if (!SB.officeOpen() && (c.call || c.email)) A.text('🌙 ' + t('অফিস বন্ধ — AI চালু', 'Office closed — AI on duty'), 180, 205, 8, '#fde68a');
+        });
+    }
+    (function loop(ts) {
+        requestAnimationFrame(loop);
+        const show = currentTab === 'messages' && !!(state.v8 && SB.S);
+        sec.style.display = show ? '' : 'none';
+        if (!show || document.hidden || ts - last < 33) return; last = ts; clock += 33;
+        try { const tt = '🎧 ' + t('AI কল সেন্টার', 'AI call centre'); if (ccT.textContent !== tt) ccT.textContent = tt; paintChips(); frame(clock); } catch (e) { console.warn('v44 scene', e); }
+    })(0);
+    checkDead();
+})();
+
 </script>
 </body>
 </html>
