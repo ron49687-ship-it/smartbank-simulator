@@ -6279,7 +6279,7 @@
         add('🌍', 'রেমিট্যান্স', 'Remittances', 'portal', n(state.remittances, (r) => r.status === 'pending'));
         add('💻', 'ডিজিটাল সেবার আবেদন', 'Digital service requests', 'v8', n(v.requests, (r) => r.status === 'pending'));
         add('📞', 'উত্তর না দেওয়া কল/ইমেইল', 'Unanswered calls/emails', 'messages', n(state.messages, (m) => m.replyOptions && !m.replied && !m.stale));
-        add('🪪', 'কার্ড সমস্যার অভিযোগ', 'Card complaints', 'v17', n(v.cards, (c) => c.status === 'reported' || c.status === 'reapply'));
+        add('🪪', 'কার্ড সমস্যা (কাউন্টারে)', 'Card problems (counter)', 'counter', SB.officeOpen() ? n(v.cards, (c) => (c.status === 'reported' && c.ch === 'Counter' && (!c.showDay || state.day >= c.showDay)) || c.status === 'reapply') : 0);
         const irr = (state.irregularities || []).filter((r) => !r.accountClosed);
         add('⚠️', 'অনিয়ম — ব্যবস্থা বাকি', 'Irregularities open', 'legal', irr.length, soon(irr.filter((r) => r.closeDeadlineDay).map((r) => r.closeDeadlineDay - state.day)));
         const cyber = ((v.cyber && v.cyber.list) || []).filter((x) => x.status === 'open');
@@ -7560,6 +7560,162 @@
         try { const tt = '🎧 ' + t('AI কল সেন্টার', 'AI call centre'); if (ccT.textContent !== tt) ccT.textContent = tt; paintChips(); frame(clock); } catch (e) { console.warn('v44 scene', e); }
     })(0);
     checkDead();
+})();
+
+</script>
+<script>
+/* ===== v45: market, competitors, rates, campaigns, events, treasury, dividends, budget, promotions, VIP, satisfaction, queue, app, loan recovery ===== */
+(function () {
+    const SB = window.SB; if (!SB) return;
+    const fm = (n) => formatMoney(Math.round(n)), rnd = SB.rnd, pk = SB.pk, B = (c, l, tn) => SB.btn(c, l, tn);
+    const md = () => ((state.day - 1) % 30) + 1, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const BASE = {}; Object.keys(LOAN_CRITERIA).forEach((k) => { BASE[k] = LOAN_CRITERIA[k].interestRate; });
+    const CAMPS = [
+        { k: 'student', bn: '🎓 ছাত্র ব্যাংকিং', en: '🎓 Student banking', cost: 60000, days: 10, boost: 0.6 },
+        { k: 'farmer', bn: '🌾 কৃষক প্যাকেজ', en: '🌾 Farmer package', cost: 80000, days: 14, boost: 0.8 },
+        { k: 'expat', bn: '✈️ প্রবাসী প্যাকেজ', en: '✈️ Expat package', cost: 120000, days: 14, boost: 1.1 },
+        { k: 'ads', bn: '📺 বিজ্ঞাপন (টিভি/ফেসবুক)', en: '📺 Advertising (TV/Facebook)', cost: 150000, days: 7, boost: 1.6 }];
+    const PROD = [
+        { k: 'tb30', bn: '৩০ দিনের ট্রেজারি বিল', en: '30-day T-bill', days: 30, rate: 6, risk: 0 },
+        { k: 'tb90', bn: '৯০ দিনের ট্রেজারি বিল', en: '90-day T-bill', days: 90, rate: 7.5, risk: 0 },
+        { k: 'bond', bn: '১৮০ দিনের সরকারি বন্ড (ঝুঁকি আছে)', en: '180-day bond (risky)', days: 180, rate: 9.5, risk: 0.12 }];
+    const EXP = [
+        { k: 'ac', bn: 'এসি/বিদ্যুৎ সাশ্রয় (গরমে গ্রাহকের অস্বস্তি)', en: 'Save electricity (customers feel the heat)', save: 2400, pen: 3 },
+        { k: 'out', bn: 'ক্লিনিং আউটসোর্স (পরিচ্ছন্নতা কমে)', en: 'Outsource cleaning (less tidy)', save: 4000, pen: 2 },
+        { k: 'paper', bn: 'কাগজ কম ব্যবহার (ধীর কাজ)', en: 'Less paper (slower work)', save: 2400, pen: 1.5 }];
+    const EVENTS = {
+        flood: { bn: '🌊 বন্যা — ঋণ আদায় কঠিন হবে', en: '🌊 Flood — loan recovery gets hard', days: 20 },
+        infl: { bn: '📈 মূল্যস্ফীতি — খরচ ১৫% বেশি', en: '📈 Inflation — costs +15%', days: 30 },
+        relief: { bn: '🏛 সরকারি প্রণোদনা — তহবিল ও নতুন গ্রাহক', en: '🏛 Govt stimulus — funds and new customers', days: 10 } };
+    function M() {
+        const s = SB.S();
+        if (!s.mg) s.mg = { dep: 5, adj: 0, share: 50, sat: 75, ratings: [], comp: [{ bn: 'প্রগতি ব্যাংক', en: 'Progoti Bank', dep: 5, ln: 9, offer: 0 }, { bn: 'সিটি ট্রাস্ট', en: 'City Trust', dep: 5.5, ln: 9.5, offer: 0 }], camps: [], event: null, inv: [], vips: [], cost: {}, app: { lvl: 0, up: 0 }, tok: false, fl: false, left: 0, trust: 70, lastAgm: 0, startCap: state.capital, agm: null, promo: {}, mgr: null, done: {} };
+        return s.mg;
+    }
+    function applyRates() { const m = M(); Object.keys(BASE).forEach((k) => { LOAN_CRITERIA[k].interestRate = clamp(BASE[k] + m.adj / 100, 0.02, 0.2); }); }
+    const avgLn = () => { const k = Object.keys(BASE); return (k.reduce((a, x) => a + BASE[x], 0) / k.length) * 100; };
+    const cEff = (c) => c.dep + (c.offer > 0 ? 1 : 0);
+    const live = () => (state.staff || []).filter((s) => !s.removed);
+    const queue = () => state.counterRequests.filter((r) => r.status === 'pending').length;
+    const infl = () => (M().event && M().event.k === 'infl' ? 1.15 : 1);
+    const bar = (v, col) => `<span style="display:inline-block;width:110px;height:8px;background:#334155;border-radius:4px;vertical-align:middle"><span style="display:block;width:${clamp(v, 0, 100)}%;height:8px;border-radius:4px;background:${col || '#22d3ee'}"></span></span>`;
+    const monthly = () => state.day > 1 && md() === 1;
+
+    // ---------------- daily engine ----------------
+    SB.dayHooks.push(() => {
+        const m = M(); applyRates();
+        // competitors
+        m.comp.forEach((c) => {
+            if (c.offer > 0) c.offer--;
+            else if (Math.random() < 0.05) { c.offer = 7; SB.note('বাজার', 'Market', `${c.bn} ৭ দিনের জন্য আমানতে +১% সুদের অফার দিয়েছে — গ্রাহক চলে যেতে পারে।`, `${c.en} launched a +1% deposit offer for 7 days — customers may leave.`); }
+            if (monthly()) { c.dep = clamp(c.dep + (rnd(-4, 4) / 10), 3, 8); c.ln = clamp(c.ln + (rnd(-4, 4) / 10), 7, 12); }
+        });
+        // campaigns
+        let boost = 0; m.camps = m.camps.filter((c) => { c.left--; boost += c.boost; return c.left > 0; });
+        // events
+        if (m.event) { m.event.left--; if (m.event.left <= 0) { SB.note('খবর', 'News', 'পরিস্থিতি স্বাভাবিক হয়েছে।', 'Conditions are back to normal.'); m.event = null; } }
+        else if (Math.random() < 0.05) {
+            const k = pk(Object.keys(EVENTS)); m.event = { k, left: EVENTS[k].days, helped: false };
+            SB.note('খবর', 'News', EVENTS[k].bn, EVENTS[k].en);
+            if (k === 'relief') { addLedgerEntry(state, 'Govt Stimulus', 150000, 'in', 'সরকারি প্রণোদনা তহবিল', 'Government stimulus fund'); }
+        }
+        // satisfaction
+        const st = live(), mor = st.length ? st.reduce((a, s) => a + (s.morale == null ? 70 : s.morale), 0) / st.length : 60, q = queue();
+        const cc = SB.S().cc, ccOn = cc && cc.call && cc.email;
+        const pen = EXP.reduce((a, e) => a + (m.cost[e.k] ? e.pen : 0), 0), up = m.app.up > state.day;
+        const target = 70 + (mor - 65) * 0.25 - 1.3 * Math.max(0, q - 4) + (m.mgr ? 6 : 0) + (m.tok ? 3 : 0) + (m.fl ? 3 : 0) - pen + m.app.lvl * 2 + (ccOn ? 4 : 0) - (up ? 2 : 0) + (m.event && m.event.k === 'relief' ? 2 : 0);
+        m.sat = clamp(m.sat + (clamp(target, 20, 98) - m.sat) * 0.25, 5, 100);
+        const stars = () => clamp(Math.round(m.sat / 20 + rnd(-10, 10) / 10), 1, 5), CM = { 5: ['দারুণ সেবা!', 'Great service!'], 4: ['ভালো ছিল', 'Good'], 3: ['মোটামুটি', 'Okay'], 2: ['অনেক অপেক্ষা করতে হলো', 'Waited too long'], 1: ['খুবই খারাপ অভিজ্ঞতা', 'Terrible experience'] };
+        for (let i = 0; i < 3; i++) { const s = stars(); m.ratings.unshift({ s, bn: CM[s][0], en: CM[s][1], d: state.day }); } m.ratings.length = Math.min(m.ratings.length, 9);
+        if (m.sat < 50) SB.rep(-1); else if (m.sat >= 85 && Math.random() < 0.5) SB.rep(1);
+        // market share
+        const cd = m.comp.reduce((a, c) => a + cEff(c), 0) / m.comp.length, cl = m.comp.reduce((a, c) => a + c.ln, 0) / m.comp.length, myl = avgLn() + m.adj;
+        let d = (m.dep - cd) * 0.8 - (myl - cl) * 0.5 + boost + (m.app.lvl && !up ? m.app.lvl * 0.3 : 0) + (m.mgr ? 0.3 : 0) + (m.sat - 70) / 40 + (m.event && m.event.k === 'relief' ? 0.4 : 0) - (q > 8 ? 0.4 : 0);
+        d += (50 - m.share) * 0.05; m.share = clamp(m.share + d, 10, 90);
+        // VIPs
+        m.vips.forEach((v) => { if (v.st === 'wait' && state.day > v.due) { v.st = 'left'; SB.rep(-2); m.sat = Math.max(5, m.sat - 3); SB.note('VIP', 'VIP', `${v.bn} অবহেলায় অন্য ব্যাংকে চলে গেছেন।`, `${v.en} left for another bank after being ignored.`); } });
+        m.vips = m.vips.filter((v) => v.st !== 'left' || state.day - v.due < 5);
+        if (m.vips.filter((v) => v.st === 'wait').length < 2 && Math.random() < 0.1) { const p = generateCustomerPair(state); m.vips.unshift({ id: 'VIP-' + rnd(100, 999), bn: p.bn, en: p.en, dep: rnd(5, 20) * 100000, want: pk([['বিশেষ লাউঞ্জ ও অগ্রাধিকার সেবা', 'Lounge & priority service'], ['ব্যক্তিগত রিলেশনশিপ ম্যানেজার', 'Personal relationship manager'], ['বিশেষ চা-নাস্তা ও আপ্যায়ন', 'Hospitality & refreshments']]), due: state.day + 3, st: 'wait' }); SB.note('VIP', 'VIP', 'এক VIP গ্রাহক এসেছেন — তিন দিনের মধ্যে সেবা দিন। (গ্রাহক সেবা ট্যাব)', 'A VIP customer arrived — serve within 3 days (Service tab).'); }
+        // treasury maturity
+        m.inv = m.inv.filter((iv) => {
+            if (state.day < iv.due) return true; const p = PROD.find((x) => x.k === iv.k); let out = iv.amt * (1 + (iv.rate / 100) * (p.days / 360));
+            if (p.risk && Math.random() < p.risk) { out = iv.amt * 0.93; SB.note('বিনিয়োগ', 'Investment', 'বন্ডের দাম পড়ায় ৭% ক্ষতি হয়েছে।', 'Bond price fell — 7% loss.'); }
+            addLedgerEntry(state, 'Treasury Maturity', Math.round(out), 'in', `${p.bn} পরিপক্ক`, `${p.en} matured`); return false;
+        });
+        // AGM
+        if (!m.agm && state.day >= m.lastAgm + 90 && state.day >= 90) { const invested = m.inv.reduce((a, i) => a + i.amt, 0); m.agm = { profit: Math.round(state.capital + invested - m.startCap), due: state.day + 3 }; SB.note('শেয়ারহোল্ডার', 'Shareholders', 'ত্রৈমাসিক শেয়ারহোল্ডার সভা — লভ্যাংশ ঠিক করুন। (অর্থ ও স্টাফ ট্যাব)', 'Quarterly shareholders meeting — decide the dividend (Finance tab).'); }
+        if (m.agm && state.day > m.agm.due) { m.trust = clamp(m.trust - (m.agm.profit > 0 ? 15 : 5), 0, 100); SB.note('শেয়ারহোল্ডার', 'Shareholders', 'আপনি সভায় সিদ্ধান্ত না নেওয়ায় শেয়ারহোল্ডাররা ক্ষুব্ধ।', 'Shareholders are upset you made no decision.'); m.lastAgm = state.day; m.startCap = state.capital + m.inv.reduce((a, i) => a + i.amt, 0); m.agm = null; }
+        // monthly
+        if (monthly()) {
+            let ex = 45000 + 12000 + 6000 + 8000 + 4000; EXP.forEach((e) => { if (m.cost[e.k]) ex -= e.save; }); if (m.fl) ex += 20000; if (m.mgr) ex += 0; ex = Math.round(ex * infl());
+            addLedgerEntry(state, 'Operating Expenses', ex, 'out', 'মাসিক অফিস খরচ (ভাড়া, বিদ্যুৎ, ইন্টারনেট, ক্লিনিং ইত্যাদি)', 'Monthly operating expenses (rent, power, internet, cleaning etc.)');
+            const bal = SB.accounts().reduce((a, x) => a + (x.balance || 0), 0), di = Math.round(bal * m.dep / 100 / 12);
+            if (di > 0) addLedgerEntry(state, 'Deposit Interest Paid', di, 'out', `আমানতের সুদ (${m.dep}%)`, `Deposit interest (${m.dep}%)`);
+            const flow = Math.round((m.share - 45) * 6000);
+            if (flow > 0) addLedgerEntry(state, 'Net New Deposits', flow, 'in', 'নতুন গ্রাহকের জমা (বাজার অংশ অনুযায়ী)', 'New deposits (by market share)'); else if (flow < 0) addLedgerEntry(state, 'Deposit Outflow', Math.min(-flow, Math.max(0, state.capital)), 'out', 'গ্রাহক ফিরে যাওয়ায় টাকা উঠে গেছে', 'Customers left — funds withdrawn');
+            const vf = m.vips.filter((v) => v.st === 'member').reduce((a, v) => a + Math.round(v.dep * 0.004), 0); if (vf) addLedgerEntry(state, 'VIP Service Fee', vf, 'in', 'VIP সেবা ফি', 'VIP service fees');
+            if (m.app.lvl) addLedgerEntry(state, 'App Fee Income', m.app.lvl * 15000, 'in', 'মোবাইল অ্যাপ ফি আয়', 'Mobile app fee income');
+            m.vips.forEach((v) => { if (v.st === 'member' && Math.random() < 0.05) v.st = 'left'; });
+            if (m.trust < 40) SB.rep(-2); else if (m.trust > 80) SB.rep(1);
+            if (m.event && m.event.k === 'flood') state.loans.filter((l) => l.status === 'active' && Math.random() < 0.25).forEach((l) => { l.missedEmis = (l.missedEmis || 0) + 1; });
+        }
+        // app launch bug
+        if (m.app.up && state.day >= m.app.up && !m.app.chk) { m.app.chk = 1; if (Math.random() < 0.1) { SB.rep(-2); SB.note('অ্যাপ', 'App', 'নতুন অ্যাপ আপডেটে বাগ — গ্রাহকরা বিরক্ত (−২ রেপুটেশন)।', 'Bug in the new app update — customers annoyed (−2 rep).'); } else SB.note('অ্যাপ', 'App', `মোবাইল অ্যাপ লেভেল ${m.app.lvl} চালু হয়েছে!`, `Mobile app level ${m.app.lvl} is live!`); }
+    });
+    SB.hourHooks.push(() => { const m = M(); if (!SB.officeOpen()) return; const q = queue(); if (q > 8) { m.left += Math.floor((q - 8) / 2) + 1; m.sat = Math.max(5, m.sat - 0.4); } });
+    SB.tasks.push((add) => { const m = M(); add('👑', 'VIP গ্রাহক অপেক্ষায়', 'VIP waiting', 'svc', m.vips.filter((v) => v.st === 'wait').length, soonVip(m)); add('🏛', 'শেয়ারহোল্ডার সভা — লভ্যাংশ', 'Shareholder meeting — dividend', 'fin', m.agm ? 1 : 0, m.agm ? m.agm.due - state.day + 1 : null); add('💰', 'কিস্তি খেলাপি — আদায় করুন', 'Overdue loans to recover', 'svc', state.loans.filter((l) => l.status === 'active' && l.missedEmis >= 1).length); });
+    const soonVip = (m) => { const l = m.vips.filter((v) => v.st === 'wait').map((v) => v.due - state.day + 1); return l.length ? Math.min.apply(null, l) : null; };
+
+    // ---------------- actions ----------------
+    const A = window;
+    A.mgRate = (k, d) => { const m = M(); if (k === 'dep') m.dep = clamp(+(m.dep + d).toFixed(1), 2, 10); else m.adj = clamp(+(m.adj + d).toFixed(1), -3, 4); applyRates(); SB.save(); };
+    A.mgCamp = (k) => { const m = M(), c = CAMPS.find((x) => x.k === k); if (m.camps.some((x) => x.k === k)) return SB.fail('এই ক্যাম্পেইন চলছে।', 'Already running.'); if (!SB.pay(c.cost, 'Marketing Campaign', `মার্কেটিং: ${c.bn}`, `Marketing: ${c.en}`)) return; m.camps.push({ k, left: c.days, boost: c.boost }); SB.ok('ক্যাম্পেইন শুরু!', 'Campaign started!'); SB.save(); };
+    A.mgDonate = () => { const m = M(); if (!m.event || m.event.helped) return; if (!SB.pay(50000, 'Relief Donation', 'ত্রাণ তহবিলে দান', 'Relief fund donation')) return; m.event.helped = true; SB.rep(3); m.sat = Math.min(100, m.sat + 5); SB.ok('দানের জন্য সুনাম বেড়েছে (+৩)', 'Goodwill earned (+3)'); SB.save(); };
+    A.mgApp = () => { const m = M(), costs = [300000, 600000, 1200000]; if (m.app.lvl >= 3 || m.app.up > state.day) return; if (!SB.pay(costs[m.app.lvl], 'Mobile App Upgrade', 'মোবাইল অ্যাপ আপগ্রেড', 'Mobile app upgrade')) return; m.app.lvl++; m.app.up = state.day + 3; m.app.chk = 0; SB.ok('আপগ্রেড শুরু — ৩ দিন লাগবে', 'Upgrade started — takes 3 days'); SB.save(); };
+    A.mgInvest = (k, amt) => { const m = M(), p = PROD.find((x) => x.k === k); if (!SB.pay(amt, 'Treasury Investment', `বিনিয়োগ: ${p.bn}`, `Invested: ${p.en}`)) return; m.inv.push({ id: 'INV-' + rnd(100, 999), k, amt, rate: p.rate, due: state.day + p.days }); SB.save(); };
+    A.mgBreak = (id) => { const m = M(), i = m.inv.find((x) => x.id === id); if (!i) return; addLedgerEntry(state, 'Treasury Early Exit', Math.round(i.amt * 0.98), 'in', 'বিনিয়োগ আগেই ভাঙা (২% ক্ষতি)', 'Investment broken early (2% penalty)'); m.inv = m.inv.filter((x) => x !== i); SB.save(); };
+    A.mgDiv = (pct) => { const m = M(); if (!m.agm) return; const pr = m.agm.profit; let pay = pr > 0 ? Math.round(pr * pct / 100) : 0;
+        if (pay > 0 && !SB.pay(pay, 'Dividend', 'শেয়ারহোল্ডার লভ্যাংশ', 'Shareholder dividend')) return;
+        m.trust = clamp(m.trust + (pr <= 0 ? -5 : pct >= 50 ? 12 : pct >= 25 ? 3 : -15), 0, 100); m.lastAgm = state.day; m.startCap = state.capital + m.inv.reduce((a, i) => a + i.amt, 0); m.agm = null; SB.ok('সভার সিদ্ধান্ত নেওয়া হয়েছে।', 'Decision recorded.'); SB.save(); };
+    A.mgCost = (k) => { const m = M(); m.cost[k] = !m.cost[k]; SB.save(); };
+    A.mgBuy = (k) => { const m = M(); if (m[k]) return; const c = k === 'tok' ? [80000, 'টোকেন মেশিন', 'Token machine'] : [60000, 'ফ্লোর সুপারভাইজার (মাসে +২০,০০০)', 'Floor supervisor (+20,000/month)']; if (!SB.pay(c[0], 'Service Upgrade', c[1], c[2])) return; m[k] = true; SB.save(); };
+    A.mgPromote = (id) => { const m = M(), s = live().find((x) => x.id === id); if (!s || state.day - (m.promo[id] || -99) < 30) return; if (!SB.pay(30000, 'Promotion Bonus', `${s.nameBn} এর প্রমোশন বোনাস`, `${s.nameEn} promotion bonus`)) return; s.salary = Math.round(s.salary * 1.15); s.skill = Math.min(5, (s.skill || 2) + 1); s.morale = Math.min(100, (s.morale || 65) + 15); m.promo[id] = state.day; SB.ok('প্রমোশন দেওয়া হয়েছে!', 'Promoted!'); SB.save(); };
+    A.mgMgr = (id) => { const m = M(), s = live().find((x) => x.id === id); if (!s || s.accused) return; if (m.mgr) { const o = live().find((x) => x.id === m.mgr); if (o) o.salary = Math.round(o.salary / 1.25); } s.salary = Math.round(s.salary * 1.25); m.mgr = id; SB.ok('ব্যবস্থাপক নিয়োগ হয়েছে।', 'Manager appointed.'); SB.save(); };
+    A.mgVip = (id) => { const m = M(), v = m.vips.find((x) => x.id === id); if (!v || v.st !== 'wait') return; if (!SB.pay(10000, 'VIP Hospitality', 'VIP আপ্যায়ন খরচ', 'VIP hospitality')) return; v.st = 'member'; addLedgerEntry(state, 'VIP Deposit', v.dep, 'in', `${v.bn} এর বড় ডিপোজিট`, `${v.en} large deposit`); SB.rep(1); m.sat = Math.min(100, m.sat + 3); SB.ok('VIP খুশি — বড় জমা!', 'VIP delighted — big deposit!'); SB.save(); };
+    A.mgNotice = (id) => { const l = state.loans.find((x) => x.id === id); if (!l || l.noticeDay === state.day || !SB.pay(500, 'Recovery Notice', 'আদায় নোটিশ খরচ', 'Recovery notice cost')) return; l.noticeDay = state.day; if (Math.random() < 0.55 && l.remainingEmis > 0) { l.remainingEmis--; l.missedEmis = Math.max(0, l.missedEmis - 1); addLedgerEntry(state, 'Loan EMI Collected', l.emiAmount, 'in', `${l.customerNameBn} (${l.id}) নোটিশে কিস্তি দিয়েছেন`, `${l.customerNameEn} (${l.id}) paid after notice`); if (l.remainingEmis <= 0) l.status = 'paid'; SB.ok('কিস্তি আদায় হয়েছে!', 'EMI collected!'); } else SB.fail('গ্রাহক এখনো দেননি।', 'Borrower has not paid yet.'); SB.save(); };
+    A.mgResched = (id) => { const l = state.loans.find((x) => x.id === id); if (!l || l.resched || !SB.pay(2000, 'Rescheduling Fee', 'পুনঃতফসিল প্রক্রিয়া খরচ', 'Rescheduling processing cost')) return; l.resched = true; l.missedEmis = 0; l.remainingEmis += 2; SB.ok('কিস্তি পুনঃতফসিল হয়েছে (+২ কিস্তি)।', 'Rescheduled (+2 EMIs).'); SB.save(); };
+    A.mgAuction = (id) => { const l = state.loans.find((x) => x.id === id); if (!l || l.missedEmis < 3) return; const r = Math.round(l.emiAmount * l.remainingEmis * 0.6); addLedgerEntry(state, 'Collateral Auction', r, 'in', `${l.id} এর জামানত নিলাম`, `${l.id} collateral auctioned`); l.status = 'recovered'; SB.rep(-2); M().sat = Math.max(5, M().sat - 3); SB.fail('নিলামে টাকা উঠেছে, তবে সুনাম কমেছে (−২)।', 'Funds recovered but goodwill dropped (−2).'); SB.save(); };
+
+    // ---------------- tabs ----------------
+    const sec = (title, body, note) => SB.panel(title, body, note), R = SB.row;
+    SB.addTab('mkt', '📊', 'বাজার ও সুদ', 'Market & rates', () => {
+        const m = M(); applyRates(); const cd = m.comp.map((c) => cEff(c)), my = avgLn() + m.adj, up = m.app.up > state.day;
+        const ctl = (k, v, unit) => `<span class="inline-flex items-center gap-1">${B(`mgRate('${k}',-0.5)`, '−')}<b class="px-1">${v}${unit}</b>${B(`mgRate('${k}',0.5)`, '+')}</span>`;
+        const top = sec('📊 ' + t('বাজার অংশ ও সুদের হার', 'Market share & interest rates'), `${R(`<div class="flex justify-between"><span>${t('আমাদের বাজার অংশ', 'Our market share')}</span><b>${m.share.toFixed(1)}%</b></div>${bar(m.share, m.share > 50 ? '#34d399' : '#f87171')}<div class="text-slate-400">${t('বেশি হলে প্রতি মাসে নতুন জমা আসে, কম হলে টাকা উঠে যায়।', 'Above 45%: new deposits arrive monthly; below it money flows out.')}</div>`)}${R(`<div class="flex justify-between flex-wrap gap-2"><span>${t('আমানতের সুদ', 'Deposit rate')}: ${ctl('dep', m.dep.toFixed(1), '%')}</span><span>${t('লোনের সুদ পরিবর্তন', 'Loan rate shift')}: ${ctl('adj', (m.adj > 0 ? '+' : '') + m.adj.toFixed(1), 'pp')}</span></div><div class="text-slate-400">${t(`গড় লোন সুদ এখন ${my.toFixed(1)}%। আমানতের সুদ বেশি = খরচ বেশি কিন্তু গ্রাহক বেশি। লোনের সুদ কম = গ্রাহক বেশি কিন্তু আয় কম।`, `Average loan rate now ${my.toFixed(1)}%. Higher deposit rate = more cost but more customers; lower loan rate = more customers but less income.`)}</div>`)}`);
+        const comp = sec('🏦 ' + t('প্রতিযোগী ব্যাংক', 'Competitor banks'), m.comp.map((c) => R(`<b>${t(c.bn, c.en)}</b> — ${t('আমানত', 'Deposit')} ${cEff(c).toFixed(1)}% • ${t('লোন', 'Loan')} ${c.ln.toFixed(1)}% ${c.offer > 0 ? `<span class="text-amber-300">🔥 ${t('অফার চলছে', 'Offer on')} (${c.offer}${t(' দিন', 'd')})</span>` : ''}`)).join(''));
+        const camps = sec('📣 ' + t('মার্কেটিং ক্যাম্পেইন', 'Marketing campaigns'), CAMPS.map((c) => { const on = m.camps.find((x) => x.k === c.k); return R(`<div class="flex justify-between gap-2 items-center flex-wrap"><span><b>${t(c.bn, c.en)}</b> • ${fm(c.cost)} • ${c.days}${t(' দিন', 'd')} • ${t('বাজার +', 'share +')}${c.boost}/${t('দিন', 'day')}</span>${on ? `<span class="text-emerald-300">▶ ${on.left}${t(' দিন বাকি', 'd left')}</span>` : B(`mgCamp('${c.k}')`, t('চালু করুন', 'Launch'), 'bg-cyan-600 text-white')}</div>`); }).join(''));
+        const ev = m.event ? sec('📰 ' + t('চলমান ঘটনা', 'Current event'), R(`<b>${t(EVENTS[m.event.k].bn, EVENTS[m.event.k].en)}</b> — ${m.event.left}${t(' দিন বাকি', 'd left')}${m.event.k === 'flood' ? `<div class="text-slate-400">${t('মাস শেষে কিছু গ্রাহক কিস্তি দিতে পারবেন না।', 'Some borrowers will miss EMIs at month end.')}</div>` + (m.event.helped ? '' : B('mgDonate()', t('ত্রাণে ৫০,০০০ দান (+৩ রেপুটেশন)', 'Donate 50,000 to relief (+3 rep)'), 'bg-emerald-600 text-white')) : ''}`)) : '';
+        const costs = [300000, 600000, 1200000], app = sec('📱 ' + t('মোবাইল অ্যাপ', 'Mobile app'), R(`${t('বর্তমান লেভেল', 'Current level')}: <b>${m.app.lvl}/3</b> ${up ? `<span class="text-amber-300">⏳ ${t('আপডেট চলছে', 'updating')} (${m.app.up - state.day}${t(' দিন', 'd')})</span>` : ''}<div class="text-slate-400">${t('প্রতি লেভেলে: বাজার অংশ বাড়ে, মাসে ১৫,০০০ ফি আয়, গ্রাহক সন্তুষ্টি বাড়ে। আপগ্রেডে ১০% বাগের ঝুঁকি আছে।', 'Each level: more share, 15,000/month fee income, higher satisfaction. 10% bug risk on release.')}</div>${m.app.lvl < 3 && !up ? B('mgApp()', `⬆️ ${t('আপগ্রেড', 'Upgrade')} (${fm(costs[m.app.lvl])})`, 'bg-indigo-600 text-white') : ''}`));
+        return top + comp + camps + ev + app;
+    });
+    SB.addTab('fin', '💼', 'অর্থ ও স্টাফ', 'Finance & staff', () => {
+        const m = M(); const invested = m.inv.reduce((a, i) => a + i.amt, 0);
+        const tre = sec('💹 ' + t('ট্রেজারি বিনিয়োগ', 'Treasury investments'), `<div class="text-xs text-slate-400">${t('বিনিয়োগে মূলধন আটকে থাকে। মেয়াদ আগে ভাঙলে ২% ক্ষতি।', 'Capital is locked. Breaking early costs 2%.')} • ${t('মোট বিনিয়োগ', 'Total invested')}: ${fm(invested)}</div>` + PROD.map((p) => R(`<div class="flex justify-between flex-wrap gap-2 items-center"><span><b>${t(p.bn, p.en)}</b> • ${p.rate}%/${t('বছর', 'yr')}</span><span class="flex gap-1">${B(`mgInvest('${p.k}',500000)`, '5L', 'bg-cyan-600 text-white')}${B(`mgInvest('${p.k}',2000000)`, '20L', 'bg-cyan-700 text-white')}</span></div>`)).join('') + m.inv.map((i) => { const p = PROD.find((x) => x.k === i.k); return R(`💼 ${t(p.bn, p.en)} — ${fm(i.amt)} • ${t('মেয়াদ শেষ', 'matures')}: ${t('দিন', 'day')} ${i.due} (${i.due - state.day}${t(' দিন', 'd')}) ${B(`mgBreak('${i.id}')`, t('আগে ভাঙুন', 'Break'), 'bg-rose-600 text-white')}`); }).join(''));
+        const agm = sec('🏛 ' + t('শেয়ারহোল্ডার ও লভ্যাংশ', 'Shareholders & dividends'), R(`${t('শেয়ারহোল্ডারদের আস্থা', 'Shareholder trust')}: <b>${m.trust}%</b> ${bar(m.trust, m.trust < 40 ? '#f87171' : '#34d399')}<div class="text-slate-400">${t('আস্থা ৪০% এর নিচে গেলে প্রতি মাসে রেপুটেশন কমে, ৮০% এর ওপরে বাড়ে। প্রতি ৯০ দিনে সভা হয়।', 'Below 40% reputation drops monthly; above 80% it rises. A meeting is held every 90 days.')}</div>`) + (m.agm ? R(`<b>${t('এই কোয়ার্টারের মুনাফা', 'Quarter profit')}: ${fm(m.agm.profit)}</b> (${t('সিদ্ধান্তের শেষ দিন', 'decide by day')} ${m.agm.due})<div class="flex gap-1 flex-wrap pt-1">${B('mgDiv(0)', t('লভ্যাংশ নয়', 'No dividend'), 'bg-slate-600 text-white')}${B('mgDiv(25)', '25%', 'bg-cyan-600 text-white')}${B('mgDiv(50)', '50%', 'bg-emerald-600 text-white')}</div>`, 1) : `<div class="text-xs text-slate-400">${t('পরবর্তী সভা', 'Next meeting')}: ${t('দিন', 'day')} ${Math.max(90, m.lastAgm + 90)}</div>`));
+        const base = 75000, ex = Math.round((base - EXP.reduce((a, e) => a + (m.cost[e.k] ? e.save : 0), 0) + (m.fl ? 20000 : 0)) * infl());
+        const bud = sec('🧾 ' + t('বাজেট ও মাসিক খরচ', 'Budget & monthly costs'), R(`${t('এই মাসের হিসাব অনুযায়ী মাসিক অফিস খরচ', 'Estimated monthly office cost')}: <b>${fm(ex)}</b> ${infl() > 1 ? `<span class="text-rose-300">(${t('মূল্যস্ফীতি +১৫%', 'inflation +15%')})</span>` : ''}`) + EXP.map((e) => R(`<label class="flex items-center gap-2"><input type="checkbox" ${m.cost[e.k] ? 'checked' : ''} onchange="mgCost('${e.k}')"> <span>${t(e.bn, e.en)} — ${t('সাশ্রয়', 'saves')} ${fm(e.save)}/${t('মাস', 'mo')}</span></label>`)).join(''));
+        const s = live(), stf = sec('👥 ' + t('প্রমোশন ও নিয়োগ', 'Promotion & hiring'), `<div class="text-xs text-slate-400">${t('প্রমোশনে বেতন +১৫%, দক্ষতা +১, মনোবল +১৫ (খরচ ৩০,০০০, ৩০ দিনে একবার)। ব্যবস্থাপক থাকলে সন্তুষ্টি ও বাজার অংশ বাড়ে।', 'Promotion: salary +15%, skill +1, morale +15 (cost 30,000, once per 30 days). A manager boosts satisfaction and share.')}</div>` + s.map((x) => { const can = state.day - (m.promo[x.id] || -99) >= 30; return R(`<b>${escapeHtml(t(x.nameBn, x.nameEn))}</b> ${m.mgr === x.id ? '👔' : ''} — ${escapeHtml(t(x.roleBn, x.roleEn))} • ${fm(x.salary)} • ${t('দক্ষতা', 'skill')} ${x.skill || 2}/5<div class="flex gap-1 pt-1 flex-wrap">${can ? B(`mgPromote('${x.id}')`, '⬆️ ' + t('প্রমোশন', 'Promote'), 'bg-emerald-600 text-white') : `<span class="text-slate-500">${t('সম্প্রতি প্রমোশন হয়েছে', 'Recently promoted')}</span>`}${m.mgr !== x.id && !x.accused ? B(`mgMgr('${x.id}')`, '👔 ' + t('ব্যবস্থাপক করুন', 'Make manager'), 'bg-indigo-600 text-white') : ''}</div>`); }).join('') + R(`${B('hireReplacementStaff()', '➕ ' + t('নতুন কর্মকর্তা নিয়োগ (১,২০,০০০)', 'Hire new officer (120,000)'), 'bg-cyan-600 text-white')}`));
+        return tre + agm + bud + stf;
+    });
+    SB.addTab('svc', '⭐', 'গ্রাহক সেবা', 'Customer service', () => {
+        const m = M(), q = queue(), wait = Math.round(q * 6 * (m.tok ? 0.8 : 1) * (m.fl ? 0.8 : 1)), star = (m.sat / 20).toFixed(1);
+        const rate = sec('⭐ ' + t('গ্রাহক সন্তুষ্টি', 'Customer satisfaction'), R(`<div class="flex justify-between"><span>${t('গড় রেটিং', 'Average rating')}: <b class="text-amber-300">${star} ★</b></span><span>${Math.round(m.sat)}%</span></div>${bar(m.sat, m.sat < 50 ? '#f87171' : '#fbbf24')}<div class="text-slate-400">${t('৫০% এর নিচে প্রতিদিন রেপুটেশন কমে, ৮৫% এর ওপরে বাড়ে।', 'Below 50% reputation falls daily; above 85% it can rise.')}</div>`) + `<div class="grid grid-cols-1 gap-1">${m.ratings.slice(0, 5).map((r) => `<div class="text-[11px] text-slate-300">${'★'.repeat(r.s)}${'☆'.repeat(5 - r.s)} — ${t(r.bn, r.en)} <span class="text-slate-500">(${t('দিন', 'day')} ${r.d})</span></div>`).join('')}</div>`);
+        const que = sec('🧍 ' + t('লাইন ও অপেক্ষার সময়', 'Queue & waiting time'), R(`${t('লাইনে', 'In queue')}: <b>${q}</b> • ${t('গড় অপেক্ষা', 'Avg wait')}: <b class="${wait > 40 ? 'text-rose-300' : ''}">${wait} ${t('মিনিট', 'min')}</b> • ${t('বিরক্ত হয়ে চলে গেছেন', 'Walked out')}: <b>${m.left}</b><div class="text-slate-400">${t('লাইন ৮ জনের বেশি হলে গ্রাহক বিরক্ত হয়ে চলে যায়।', 'Above 8 waiting, customers get fed up and leave.')}</div>`) + R(`${m.tok ? '✅' : B("mgBuy('tok')", '🎫 ' + t('টোকেন মেশিন (৮০,০০০)', 'Token machine (80,000)'), 'bg-cyan-600 text-white')} ${m.tok ? t('টোকেন মেশিন চালু', 'Token machine installed') : ''}<br>${m.fl ? '✅' : B("mgBuy('fl')", '🧑‍💼 ' + t('ফ্লোর সুপারভাইজার (৬০,০০০ + মাসে ২০,০০০)', 'Floor supervisor (60,000 + 20,000/mo)'), 'bg-cyan-600 text-white')} ${m.fl ? t('ফ্লোর সুপারভাইজার আছে', 'Floor supervisor on duty') : ''}`));
+        const vips = m.vips.filter((v) => v.st !== 'left'), vip = sec('👑 VIP ' + t('গ্রাহক', 'customers'), vips.length ? vips.map((v) => R(`<b>${escapeHtml(t(v.bn, v.en))}</b> — ${t('সম্ভাব্য জমা', 'Possible deposit')} ${fm(v.dep)}<div class="text-slate-400">${t('চান', 'Wants')}: ${t(v.want[0], v.want[1])}</div>${v.st === 'wait' ? `<div class="flex gap-2 items-center pt-1">${B(`mgVip('${v.id}')`, t('সেবা দিন (১০,০০০)', 'Serve (10,000)'), 'bg-amber-600 text-white')}<span class="text-amber-300">⏳ ${Math.max(0, v.due - state.day + 1)}${t(' দিন বাকি', 'd left')}</span></div>` : `<span class="text-emerald-300">✅ ${t('স্থায়ী VIP — মাসিক ফি আসে', 'Member — pays monthly fee')}</span>`}`)).join('') : `<div class="text-xs text-slate-400">${t('এখন কোনো VIP নেই।', 'No VIPs right now.')}</div>`);
+        const bad = state.loans.filter((l) => l.status === 'active' && l.missedEmis >= 1), rec = sec('💰 ' + t('ঋণ আদায়', 'Loan recovery'), bad.length ? bad.map((l) => R(`<b>${escapeHtml(t(l.customerNameBn, l.customerNameEn))}</b> (${l.id}) — ${t('মিস', 'missed')} ${l.missedEmis} • ${t('বাকি কিস্তি', 'EMIs left')} ${l.remainingEmis} • ${fm(l.emiAmount)}<div class="flex gap-1 flex-wrap pt-1">${B(`mgNotice('${l.id}')`, '📨 ' + t('নোটিশ (৫০০)', 'Notice (500)'), 'bg-cyan-600 text-white')}${l.resched ? '' : B(`mgResched('${l.id}')`, '🔁 ' + t('পুনঃতফসিল (২,০০০)', 'Reschedule (2,000)'), 'bg-indigo-600 text-white')}${l.missedEmis >= 3 ? B(`mgAuction('${l.id}')`, '🔨 ' + t('জামানত নিলাম', 'Auction collateral'), 'bg-rose-600 text-white') : ''}</div>`, l.missedEmis >= 3)).join('') : SB.empty(), t('নোটিশে ৫৫% সম্ভাবনায় কিস্তি আসে। নিলামে ৬০% টাকা ওঠে কিন্তু সুনাম কমে।', 'A notice recovers an EMI 55% of the time. Auction returns 60% but hurts goodwill.'));
+        return rate + que + vip + rec;
+    });
+    try { applyRates(); } catch (e) { }
 })();
 
 </script>
