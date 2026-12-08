@@ -7719,5 +7719,130 @@
 })();
 
 </script>
+<script>
+/* ===== v46: mandatory suggestion + flag + penalties, 65% return next working day, criminals need no suggestion, scroll buttons ===== */
+(function () {
+    const SB = window.SB; if (!SB) return;
+    const FL = () => { const s = SB.S(); return s.fl || (s.fl = { sug: 0, ok: 0, ret: 0, lost: 0, crim: 0, wrong: 0, pen: 0, log: [] }); };
+    const crime = (r) => !!(r && (r.isFakeCheque || (r.px && r.px.fake)));
+    const norm = (x) => (x === 'FLAG-DOC' ? 'FLAG-KYC' : x), same = (a, b) => norm(a) === norm(b);
+    const nextWork = (d) => { d++; let g = 0; while (isWeekendHoliday(d) && g++ < 10) d++; return d; };
+    const log = (bn, en, tone) => { const f = FL(); f.log.unshift({ bn, en, d: state.day, tone }); f.log.length = Math.min(f.log.length, 12); };
+    const TPL = {
+        'FLAG-KYC': ['KYC/ফেস ভেরিফিকেশন ও আসল ডকুমেন্ট নিয়ে পরের কার্যদিবসে আসুন।', 'Bring original documents and complete KYC/face verification on the next working day.', 'KYC / ডকুমেন্ট ত্রুটি', 'KYC / document problem'],
+        'FLAG-CRITERIA': ['ব্যালেন্স ও ক্রেডিট স্কোরের শর্ত পূরণ করে পরের কার্যদিবসে আবার আবেদন করুন।', 'Meet the balance and credit-score criteria and re-apply next working day.', 'ব্যালেন্স / ক্রেডিট স্কোরের শর্ত', 'Balance / credit-score criteria'],
+        'FLAG-NO-ACC': ['আগে সক্রিয় অ্যাকাউন্ট খুলে পরের কার্যদিবসে আসুন।', 'Open an active account first, then come on the next working day.', 'সক্রিয় অ্যাকাউন্ট নেই', 'No active account'],
+        'FLAG-NO-CHQ': ['চেকবই ও সঠিক স্বাক্ষরসহ চেক নিয়ে পরের কার্যদিবসে আসুন।', 'Bring the chequebook and a correctly signed cheque next working day.', 'চেকবই / স্বাক্ষর সমস্যা', 'Chequebook / signature problem'] };
+
+    // ---------- the suggestion + flag window (mandatory for every non-criminal rejection) ----------
+    function crimeReject(req) {
+        if (req.px && !req.px.seen && window.v39Exam) return window.v39Exam(req.id);
+        executeManualDecision('counter', req.id, 'reject', 'FLAG-FAKE-CHQ', 'জাল/অপরাধ — আইনি ব্যবস্থা');
+        SB.ok('অপরাধ ধরা পড়েছে — সাজেশন লাগে না, গ্রাহক ফ্ল্যাগড।', 'Crime caught — no suggestion needed; customer flagged.');
+    }
+    rejectOrSuggestCounterRequest = function (id) {
+        const req = state.counterRequests.find((r) => r.id === id); if (!req || req.status !== 'pending') return;
+        if (crime(req) || (req.px && !req.px.seen)) return crimeReject(req);
+        const ev = getInspectionEvaluation('counter', req), fails = ev.checks.filter((c) => !c.ok);
+        const opts = Object.keys(TPL).map((k) => `<option value="${k}">${k} — ${t(TPL[k][2], TPL[k][3])}</option>`).join('');
+        openModal(t('🚩 সাজেশন ও ফ্ল্যাগ (বাধ্যতামূলক)', '🚩 Suggestion & flag (mandatory)'),
+            `<div class="text-xs space-y-2"><div class="font-bold text-cyan-300">${escapeHtml(getName(req))} (${req.id})</div>
+            <div class="rounded-xl bg-slate-900 border border-slate-700 p-2 space-y-1">${ev.checks.map((c) => `<div class="${c.ok ? 'text-emerald-300' : 'text-rose-300'}">${c.ok ? '✓' : '✕'} ${escapeHtml(t(c.labelBn, c.labelEn))}</div>`).join('')}</div>
+            <p class="text-amber-300">${t('রিজেক্ট করলে গ্রাহককে কী ঠিক করতে হবে সেই সাজেশন দেওয়া বাধ্যতামূলক। সঠিক ফ্ল্যাগ দিলে ৬৫% গ্রাহক পরের কার্যদিবসে ঠিক কাগজ নিয়ে ফিরবেন। ভুল ফ্ল্যাগে −২ রেপুটেশন ও ৳৩,০০০ জরিমানা।', 'A suggestion is mandatory. With the right flag, 65% come back next working day with correct papers. A wrong flag costs −2 reputation and a 3,000 fine.')}</p>
+            <select id="v46Flag" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" onchange="var T=${escapeHtml(JSON.stringify(Object.fromEntries(Object.keys(TPL).map((k) => [k, isBn() ? TPL[k][0] : TPL[k][1]]))))};document.getElementById('v46Note').value=T[this.value]||''"><option value="">${t('-- ফ্ল্যাগ বাছাই করুন --', '-- Choose a flag --')}</option>${opts}</select>
+            <input id="v46Note" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" placeholder="${t('গ্রাহককে সাজেশন লিখুন…', 'Write the suggestion for the customer…')}"></div>`,
+            [{ label: t('বাতিল', 'Cancel'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+            { label: t('🚩 সাজেশন দিয়ে রিজেক্ট', '🚩 Reject with suggestion'), cls: 'bg-amber-500 text-slate-950 font-bold', onClick: () => {
+                const flag = document.getElementById('v46Flag').value, note = document.getElementById('v46Note').value.trim();
+                if (!flag) return SB.fail('ফ্ল্যাগ বাছাই করা বাধ্যতামূলক!', 'Choosing a flag is mandatory!');
+                if (!note) return SB.fail('সাজেশন লেখা বাধ্যতামূলক!', 'A suggestion is mandatory!');
+                if (!spendAp(1)) return;
+                closeModal(); submit(req, ev, flag, note);
+            } }]);
+    };
+    function submit(req, ev, flag, note) {
+        const f = FL(); f.sug++; req.flag = flag; req.flagNote = note;
+        if (ev.allPassed) {
+            recordInspectionMistake(`সব শর্ত ঠিক থাকা সত্ত্বেও ${getName(req)} এর আবেদন রিজেক্ট`, `Rejected valid request of ${getName(req)}`, 0);
+            if (req.returning) { SB.rep(-2); log(`${req.customerNameBn}: ঠিক কাগজ নিয়ে ফিরেও রিজেক্ট! (−৮)`, `${req.customerNameEn}: rejected even with correct papers! (−8)`, 'bad'); } else log(`${req.customerNameBn}: বৈধ আবেদন রিজেক্ট (−৬)`, `${req.customerNameEn}: valid request rejected (−6)`, 'bad');
+            req.status = 'rejected'; f.lost++;
+        } else if (!same(flag, ev.defaultRejectFlag)) {
+            f.wrong++; SB.rep(-2); f.pen += 3000; addLedgerEntry(state, 'Wrong Flag Penalty', 3000, 'out', 'ভুল ফ্ল্যাগের জরিমানা', 'Wrong flag penalty');
+            SB.fail(`ভুল ফ্ল্যাগ! আসল সমস্যা: ${ev.rejectReasonBn} (−২ রেপুটেশন, ৳৩,০০০ জরিমানা)`, `Wrong flag! Real problem: ${ev.rejectReasonEn} (−2 rep, 3,000 fine)`);
+            log(`${req.customerNameBn}: ভুল ফ্ল্যাগ ${flag} (−২, জরিমানা ৩,০০০)`, `${req.customerNameEn}: wrong flag ${flag} (−2, fine 3,000)`, 'bad');
+            req.status = 'rejected'; f.lost++;
+        } else {
+            SB.rep(2); f.ok++; req.status = 'suggested_hold'; req.retryDay = nextWork(state.day);
+            SB.ok('সঠিক ফ্ল্যাগ ও সাজেশন (+২ রেপুটেশন) — ৬৫% সম্ভাবনায় গ্রাহক পরের কার্যদিবসে ফিরবেন।', 'Correct flag & suggestion (+2 rep) — 65% chance the customer returns next working day.');
+            log(`${req.customerNameBn}: ${flag} সাজেশন দেওয়া হয়েছে`, `${req.customerNameEn}: ${flag} suggestion given`, 'ok');
+            pushMessage('সাজেশন ও ফ্ল্যাগ', 'Suggestion & Flag', `[${flag}] ${req.customerNameBn} (${req.id}): ${note}`, `[${flag}] ${req.customerNameEn} (${req.id}): ${note}`);
+        }
+        SB.save();
+    }
+    const _ex = executeManualDecision;
+    executeManualDecision = function (category, id, decision) {
+        if (category === 'counter' && decision !== 'approve') {
+            const r = state.counterRequests.find((x) => x.id === id);
+            if (r && r.status === 'pending' && !crime(r)) { closeModal(); return rejectOrSuggestCounterRequest(id); }
+        }
+        return _ex.apply(this, arguments);
+    };
+
+    // ---------- returning customers (65%) ----------
+    function fixAll(c) {
+        const need = c.type === 'loan' ? (LOAN_CRITERIA[c.loanType] || LOAN_CRITERIA.education).minBalance + 5000 : c.type === 'credit_card' ? 60000 : (c.type === 'withdraw_cash' || c.type === 'withdraw_cheque') ? (c.amount || 0) + 1000 : 0;
+        let acc = getInspectionEvaluation('counter', c).acc;
+        if (!acc && c.type !== 'open_account') {
+            const id = 'AC-' + (1000 + state.accounts.length + 1), bal = Math.max(60000, need);
+            state.accounts.push({ id, customerNameBn: c.customerNameBn, customerNameEn: c.customerNameEn, nid: c.nidSubmitted || 'NID-' + SB.rnd(1000000, 9999999), balance: bal, creditScore: 720, status: 'active', hasChequebook: true, hasAtmCard: false });
+            addLedgerEntry(state, 'New Account Deposit', bal, 'in', `${c.customerNameBn} (${id}) নতুন অ্যাকাউন্ট খুলেছেন`, `${c.customerNameEn} (${id}) opened an account`); c.claimedAccountId = id; acc = state.accounts[state.accounts.length - 1];
+        }
+        if (acc) { if (acc.balance < need) { const d = need - acc.balance; acc.balance = need; addLedgerEntry(state, 'Customer Top-up Deposit', d, 'in', `${c.customerNameBn} ব্যালেন্স বাড়িয়ে এসেছেন`, `${c.customerNameEn} topped up the balance`); } acc.hasChequebook = true; }
+        const min = c.type === 'loan' ? (LOAN_CRITERIA[c.loanType] || LOAN_CRITERIA.education).minCreditScore : c.type === 'credit_card' ? 720 : 0; if (min) c.creditScore = Math.max(c.creditScore || 0, min + 25);
+        c.kyc = c.face = c.docValid = c.clearingOrderOk = c.signatureMatch = true; c.isFake = false; c.isFakeCheque = false; if (c.px) { c.px.fake = false; c.px.seen = false; }
+    }
+    SB.dayHooks.push(() => {
+        const f = FL(); let come = 0, gone = 0;
+        state.counterRequests.filter((r) => r.status === 'suggested_hold' && !r.retried && r.retryDay && state.day >= r.retryDay).forEach((r) => {
+            r.retried = true;
+            if (Math.random() < 0.65) {
+                const c = JSON.parse(JSON.stringify(r)); ['flag', 'flagNote', 'retried', 'retryDay', 'suggested'].forEach((k) => delete c[k]);
+                c.id = 'REQ-' + state.day + '-R' + (f.ret + 1) + '-' + SB.rnd(10, 99); c.status = 'pending'; c.returning = true; c.createdDay = state.day; if (c.type === 'open_account' || c.type === 'loan') c.processDays = 3;
+                fixAll(c); state.counterRequests.push(c); come++; f.ret++; r.status = 'rejected';
+            } else { r.status = 'rejected'; gone++; f.lost++; }
+        });
+        if (come || gone) { SB.note('সাজেশন ফলাফল', 'Suggestion result', `${come} জন ঠিক কাগজ নিয়ে ফিরেছেন (কাউন্টার দেখুন), ${gone} জন আসেননি।`, `${come} customer(s) came back with correct papers (see Counter), ${gone} did not return.`); log(`${come} জন ফিরেছেন, ${gone} জন আসেননি`, `${come} returned, ${gone} did not`, 'ok'); }
+        scan();
+    });
+    function scan() { const f = FL(); state.counterRequests.filter((r) => r.status === 'rejected' && /FAKE/.test(r.flag || '') && !r.logged46).forEach((r) => { r.logged46 = 1; f.crim++; log(`🚨 ${r.customerNameBn}: অপরাধ ধরা পড়েছে — ফ্ল্যাগড, সাজেশন লাগেনি`, `🚨 ${r.customerNameEn}: crime caught — flagged, no suggestion needed`, 'crime'); }); }
+    const _ap = approveCounterRequest;
+    approveCounterRequest = function (id) {
+        const r = state.counterRequests.find((x) => x.id === id), was = r && r.status, res = _ap.apply(this, arguments);
+        if (r && r.returning && was === 'pending' && r.status !== 'pending' && r.status !== 'rejected' && !r.bonus46) { r.bonus46 = 1; SB.rep(1); log(`${r.customerNameBn}: সাজেশনে কাজ হয়েছে (+১)`, `${r.customerNameEn}: suggestion worked (+1)`, 'ok'); }
+        return res;
+    };
+
+    // ---------- register on the counter tab ----------
+    const _rc = renderCounterTab;
+    renderCounterTab = function () {
+        scan(); const f = FL(), held = state.counterRequests.filter((r) => r.status === 'suggested_hold' && !r.retried).length, rate = f.ok ? Math.round(f.ret / f.ok * 100) : 0, C = { ok: 'text-emerald-300', bad: 'text-rose-300', crime: 'text-amber-300' };
+        const body = `<div class="grid grid-cols-3 gap-2 text-center text-[11px]">${[['সাজেশন দিয়েছেন', 'Suggestions', f.ok], ['ফিরে এসেছেন', 'Returned', `${f.ret}${f.ok ? ' (' + rate + '%)' : ''}`], ['অপেক্ষায়', 'Waiting', held], ['ভুল ফ্ল্যাগ', 'Wrong flags', f.wrong], ['জরিমানা', 'Fines', formatMoney(f.pen)], ['অপরাধী ধরা', 'Criminals', f.crim]].map((x) => `<div class="glass-card rounded-xl p-2"><div class="text-slate-400">${t(x[0], x[1])}</div><b class="text-white">${x[2]}</b></div>`).join('')}</div>` +
+            `<div class="text-[11px] text-slate-300 space-y-0.5">${f.log.slice(0, 6).map((l) => `<div class="${C[l.tone] || ''}">• ${t('দিন', 'D')}${l.d}: ${escapeHtml(t(l.bn, l.en))}</div>`).join('') || `<div class="text-slate-500">${t('এখনো কিছু নেই।', 'Nothing yet.')}</div>`}</div>`;
+        return _rc() + SB.panel('🚩 ' + t('সাজেশন, ফ্ল্যাগ ও পেনাল্টি রেজিস্টার', 'Suggestion, flag & penalty register'), body, t('নিয়ম: রিজেক্টে সাজেশন বাধ্যতামূলক • সঠিক ফ্ল্যাগে ৬৫% ফিরবে • ভুল ফ্ল্যাগে −২ ও ৳৩,০০০ • জাল/অপরাধে সাজেশন লাগে না।', 'Rules: suggestion mandatory on reject • right flag → 65% return • wrong flag −2 & 3,000 • no suggestion for fake/crime.'));
+    };
+
+    // ---------- scroll buttons (every section) ----------
+    if (!document.getElementById('v46Scroll')) {
+        const box = document.createElement('div'); box.id = 'v46Scroll'; box.style.cssText = 'position:fixed;right:10px;bottom:90px;z-index:40;display:flex;flex-direction:column;gap:8px';
+        const mk = (ic, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ic; b.setAttribute('aria-label', label); b.style.cssText = 'width:42px;height:42px;border-radius:50%;background:rgba(8,145,178,.92);color:#fff;font-size:20px;font-weight:800;border:1px solid rgba(255,255,255,.35);box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer'; b.onclick = fn; return b; };
+        const se = () => document.scrollingElement || document.documentElement;
+        const up = mk('⬆', 'Top', () => se().scrollTo({ top: 0, behavior: 'smooth' })), dn = mk('⬇', 'Bottom', () => se().scrollTo({ top: se().scrollHeight, behavior: 'smooth' }));
+        box.appendChild(up); box.appendChild(dn); document.body.appendChild(box);
+        const upd = () => { const e = se(), long = e.scrollHeight > window.innerHeight + 200, top = e.scrollTop < 80; dn.style.display = long && top ? '' : 'none'; up.style.display = long && !top ? '' : 'none'; };
+        window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); setInterval(upd, 700); upd();
+    }
+})();
+
+</script>
 </body>
 </html>
